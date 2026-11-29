@@ -121,7 +121,7 @@ class PocketBase {
                 }
             }
             if (res.ok) return data;
-            if (res.status === 401 && auth && !reauthed && this.email) {
+            if ((res.status === 401 || res.status === 403) && auth && !reauthed && this.email) { // expired token: PocketBase answers 403 as for a guest
                 reauthed = true;
                 await this.auth();
                 continue;
