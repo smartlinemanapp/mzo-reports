@@ -2,6 +2,7 @@ const express = require('express');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const pageAccess = require('./lib/page_access');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -23,11 +24,11 @@ app.use((req, res, next) => {
     next();
 });
 const publicStatic = express.static(path.join(__dirname));
-// When the HTML gate is on, do not send pages before requireAuth. Assets
-// still go out here. On Vercel the gate is off, and HTML is not routed here.
+// HTML falls through so requireAuth and the role gate see it. Assets
+// still go out here. The login redirect stays off on Vercel.
 app.use((req, res, next) => {
     if (isBlockedPublicPath(req.path)) return next();
-    if (htmlAuthGateEnabled() && isHtmlDocumentPath(req.path)) return next();
+    if (isHtmlDocumentPath(req.path)) return next();
     return publicStatic(req, res, next);
 });
 
@@ -407,6 +408,7 @@ function portalUserToClient(row) {
         PIN: row.pin != null ? String(row.pin) : '',
         Name: row.name || '',
         role: row.role || '',
+        access_role: row.access_role || '',
         LastLogin: row.last_login || '',
         'dtr-autho': row.dtr_autho || '',
         'ss-autho': row.ss_autho || '',
@@ -437,7 +439,8 @@ function clientUserToPortal(user) {
         username,
         pin: hashPin(String(user.PIN != null ? user.PIN : (user.pin || '')).trim()),
         name: String(user.Name != null ? user.Name : (user.name || '')).trim(),
-        role: String(user.role || '').trim(),
+        role: pageAccess.roleColumnForSave(user.role),
+        access_role: pageAccess.storedAccessRole(user.role),
         last_login: String(user.LastLogin != null ? user.LastLogin : (user.last_login || '')).trim(),
         dtr_autho: String(user['dtr-autho'] != null ? user['dtr-autho'] : (user.dtr_autho || '')).trim(),
         ss_autho: String(user['ss-autho'] != null ? user['ss-autho'] : (user.ss_autho || '')).trim(),
@@ -835,7 +838,7 @@ async function requireAuth(req, res, next) {
                         const isHtml = ext === '.html' || pathName === '/' || pathName === '';
                         const isAssetOrApi = pathName.startsWith('/api/') || pathName.startsWith('/icons/') || pathName.startsWith('/assets/') || ext === '.css' || ext === '.js' || ext === '.png' || ext === '.json' || ext === '.ico';
                         
-                        if (isHtml && !isAssetOrApi && pathName !== '/login.html' && pathName !== '/admin_users.html') {
+                        if (process.env.MZO_TEST !== '1' && isHtml && !isAssetOrApi && pathName !== '/login.html' && pathName !== '/admin_users.html') {
                             await logActivity({
                                 username: req.user.Username,
                                 name: req.user.Name || 'No Name',
@@ -870,10 +873,149 @@ async function requireAuth(req, res, next) {
     return res.redirect('/login.html');
 }
 
+let accessMatrixCache = { at: 0, value: null };
+let accessUsersCache = { at: 0, users: null };
+let accessMatrixWarned = false;
+
+function invalidateAccessCaches() {
+    accessMatrixCache = { at: 0, value: null };
+    accessUsersCache = { at: 0, users: null };
+    usersCacheLoadedAt = 0;
+}
+
+async function loadUsersForAccess() {
+    const now = Date.now();
+    if (accessUsersCache.ok && accessUsersCache.users && (now - accessUsersCache.at) < pageAccess.CACHE_MS) {
+        return accessUsersCache;
+    }
+    if (process.env.MZO_TEST === '1') {
+        let users = [];
+        if (typeof global.__mzoTestUsers === 'function') {
+            users = await global.__mzoTestUsers();
+        }
+        accessUsersCache = { at: Date.now(), users: users || [], ok: true };
+        return accessUsersCache;
+    }
+    try {
+        const users = await getLoginCredentials({ forceRefresh: true });
+        if (Array.isArray(users) && users.length) {
+            accessUsersCache = { at: Date.now(), users: users, ok: true };
+            return accessUsersCache;
+        }
+    } catch (err) {
+        // Keep the previous good list, or skip the role rewrite below.
+    }
+    if (accessUsersCache.ok && accessUsersCache.users && accessUsersCache.users.length) {
+        return accessUsersCache;
+    }
+    return { at: 0, users: [], ok: false };
+}
+
+async function loadMatrixCached() {
+    const now = Date.now();
+    if (accessMatrixCache.value && (now - accessMatrixCache.at) < pageAccess.CACHE_MS) {
+        return accessMatrixCache.value;
+    }
+    if (process.env.MZO_TEST === '1') {
+        const value = pageAccess.defaultMatrix();
+        accessMatrixCache = { at: now, value };
+        return value;
+    }
+    try {
+        const rows = await querySupabase('page_access?select=role,page_key,allowed', {
+            schema: PORTAL_USERS_SCHEMA
+        });
+        const value = pageAccess.matrixFromRows(rows);
+        accessMatrixCache = { at: Date.now(), value };
+        return value;
+    } catch (err) {
+        if (!accessMatrixWarned) {
+            accessMatrixWarned = true;
+            console.warn('[Access] page_access unavailable; using the default matrix.');
+        }
+        const value = pageAccess.defaultMatrix();
+        accessMatrixCache = { at: Date.now(), value };
+        return value;
+    }
+}
+
+function findAccessUser(users, username) {
+    const key = String(username || '').trim().toLowerCase();
+    if (!key) return null;
+    return (users || []).find((user) => {
+        const name = user && (user.Username || user.username);
+        return String(name || '').trim().toLowerCase() === key;
+    }) || null;
+}
+
+async function refreshAccessUser(req) {
+    const sessionUser = req.user || {};
+    const loaded = await loadUsersForAccess();
+    const fresh = loaded.ok ? findAccessUser(loaded.users, sessionUser.Username || sessionUser.username) : null;
+    const source = portalUserForClient(fresh || sessionUser) || {};
+    let accessRole = pageAccess.mapAccessRole(fresh || sessionUser);
+    // A cookie that names someone who is not in portal_users cannot keep Admin.
+    if (loaded.ok && !fresh && accessRole === 'admin') accessRole = 'legacy';
+    source.accessRole = accessRole;
+    if (accessRole === 'admin') source.role = 'admin';
+    else if (String(source.role || '').trim().toLowerCase() === 'admin') source.role = '';
+    req.user = source;
+}
+
+function sendNoAccess(res) {
+    res.status(403);
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    return res.sendFile(path.join(__dirname, '403.html'), (err) => {
+        if (err && !res.headersSent) {
+            res.status(403).type('html').send('<!DOCTYPE html><html><head><meta charset="utf-8"><title>No access</title></head><body><h1>No access</h1><a href="/index.html">Home</a></body></html>');
+        }
+    });
+}
+
+function isOpenAccessApi(pathName) {
+    return pathName === '/api/login'
+        || pathName === '/api/logout'
+        || pathName === '/api/session-check'
+        || pathName === '/api/me/access'
+        || pathName === '/api/news';
+}
+
+async function gatePageAccess(req, res, next) {
+    if (!req.user) return next();
+    const pathName = req.path || '/';
+    const key = pageAccess.normalizePageKey(pathName);
+    if (key === 'login.html' || key === '403.html' || key === '404.html' || key === '500.html' || key === 'offline.html') {
+        return next();
+    }
+    try {
+        await refreshAccessUser(req);
+        const role = req.user.accessRole || 'legacy';
+        if (pathName.startsWith('/api/')) {
+            if (isOpenAccessApi(pathName)) return next();
+            const apiPage = pageAccess.pageKeyForApi(pathName);
+            if (!apiPage) return next();
+            const matrix = await loadMatrixCached();
+            if (!pageAccess.isAllowed(matrix, role, apiPage)) {
+                return res.status(403).json({ status: 'error', message: 'Forbidden', code: 'forbidden' });
+            }
+            return next();
+        }
+        if (!isHtmlDocumentPath(pathName)) return next();
+        const matrix = await loadMatrixCached();
+        if (!pageAccess.isAllowed(matrix, role, key)) return sendNoAccess(res);
+        return next();
+    } catch (err) {
+        console.warn('[Access] check skipped');
+        return next();
+    }
+}
+
 // Shape every /api error as {status, message, code} and drop stack traces.
 app.use(installApiErrorShape);
 // Enable authentication check before serving static files
 app.use(requireAuth);
+app.use(gatePageAccess);
 app.use((req, res, next) => {
     if (req.path === '/withheld.html' || req.path === '/nsc.html') {
         res.setHeader('Cache-Control', 'no-store, must-revalidate');
@@ -1030,6 +1172,7 @@ app.post('/api/login', async (req, res) => {
                 }
             }
             const clientProfile = portalUserForClient(matchedUser);
+            clientProfile.accessRole = pageAccess.mapAccessRole(matchedUser);
             
             // Generate a stateless signed session token
             const payload = {
@@ -1075,7 +1218,9 @@ app.get('/api/session-check', async (req, res) => {
         const key = String(req.user.Username).trim().toLowerCase();
         const fresh = users.find((u) => u.Username && String(u.Username).trim().toLowerCase() === key);
         if (fresh) {
-            return res.status(200).json({ status: 'success', profile: portalUserForClient(fresh) });
+            const profile = portalUserForClient(fresh);
+            profile.accessRole = pageAccess.mapAccessRole(fresh);
+            return res.status(200).json({ status: 'success', profile: profile });
         }
     } catch (err) {
         console.warn('[Auth] session-check profile refresh failed:', err.message);
@@ -1277,7 +1422,14 @@ app.delete('/api/important-sheets/unbilled/:id', requireSheetsEditor, async (req
 app.get('/api/admin/users', requireAdmin, async (req, res) => {
     try {
         const users = await getLoginCredentials();
-        res.json({ status: 'success', users: (users || []).map(portalUserForClient) });
+        res.json({
+            status: 'success',
+            users: (users || []).map((user) => {
+                const client = portalUserForClient(user);
+                client.accessRole = pageAccess.mapAccessRole(user);
+                return client;
+            })
+        });
     } catch (err) {
         res.status(500).json({ status: 'error', message: err.message });
     }
@@ -1473,6 +1625,102 @@ app.post('/api/admin/users/delete', requireAdmin, async (req, res) => {
     } catch (err) {
         res.status(500).json({ status: 'error', message: err.message });
     }
+});
+
+app.get('/api/me/access', async (req, res) => {
+    const role = (req.user && req.user.accessRole) || pageAccess.mapAccessRole(req.user);
+    try {
+        const matrix = await loadMatrixCached();
+        res.setHeader('Cache-Control', 'private, no-store');
+        return res.json({
+            status: 'success',
+            role: role,
+            denied: pageAccess.deniedKeys(matrix, role)
+        });
+    } catch (err) {
+        return res.json({
+            status: 'success',
+            role: role,
+            denied: pageAccess.deniedKeys(pageAccess.defaultMatrix(), role)
+        });
+    }
+});
+
+app.get('/api/access/matrix', requireAdmin, async (req, res) => {
+    const matrix = await loadMatrixCached();
+    res.setHeader('Cache-Control', 'private, no-store');
+    return res.json({
+        status: 'success',
+        source: matrix.source || 'default',
+        roles: pageAccess.ROLES,
+        pages: pageAccess.PAGES,
+        locked: pageAccess.ADMIN_LOCKED,
+        cells: pageAccess.editorCells(matrix)
+    });
+});
+
+app.post('/api/access/matrix', requireAdmin, async (req, res) => {
+    const role = String((req.body && req.body.role) || '').trim().toLowerCase();
+    const pageKey = String((req.body && (req.body.pageKey || req.body.page_key)) || '').trim();
+    const allowed = !!(req.body && (req.body.allowed === true || req.body.allowed === 'true' || req.body.allowed === 1));
+    if (pageAccess.ROLES.indexOf(role) === -1 || !pageAccess.pageByKey(pageKey)) {
+        return res.status(400).json({ status: 'error', message: 'Bad request', code: 'bad_request' });
+    }
+    if (role === 'admin' && pageAccess.ADMIN_LOCKED[pageKey]) {
+        return res.json({ status: 'success', allowed: true });
+    }
+    try {
+        await querySupabase('page_access?on_conflict=role,page_key', {
+            schema: PORTAL_USERS_SCHEMA,
+            method: 'POST',
+            prefer: 'resolution=merge-duplicates,return=minimal',
+            body: {
+                role: role,
+                page_key: pageKey,
+                allowed: allowed,
+                updated_at: new Date().toISOString()
+            }
+        });
+        accessMatrixCache = { at: 0, value: null };
+        return res.json({ status: 'success', allowed: allowed });
+    } catch (err) {
+        return res.status(503).json({ status: 'error', message: 'Not saved', code: 'unavailable' });
+    }
+});
+
+app.post('/api/admin/users/access-role', requireAdmin, async (req, res) => {
+    const username = String((req.body && (req.body.username || req.body.Username)) || '').trim();
+    const raw = String(req.body && req.body.accessRole != null ? req.body.accessRole : '').trim().toLowerCase();
+    if (!username || ['', 'admin', 'zone', 'division', 'ccc', 'viewer'].indexOf(raw) === -1) {
+        return res.status(400).json({ status: 'error', message: 'Bad request', code: 'bad_request' });
+    }
+    const loaded = await loadUsersForAccess();
+    if (!loaded.ok) {
+        return res.status(503).json({ status: 'error', message: 'Not saved', code: 'unavailable' });
+    }
+    const target = findAccessUser(loaded.users, username);
+    if (!target) {
+        return res.status(404).json({ status: 'error', message: 'Not found', code: 'not_found' });
+    }
+    try {
+        await patchPortalUserWithFallback(target.Username || target.username, {
+            role: raw,
+            access_role: raw || null,
+            updated_at: new Date().toISOString()
+        });
+    } catch (err) {
+        return res.status(503).json({ status: 'error', message: 'Not saved', code: 'unavailable' });
+    }
+    invalidateAccessCaches();
+    const accessRole = pageAccess.mapAccessRole({
+        role: raw,
+        access_role: raw || null,
+        ccc_code: target.ccc_code || target['ccc_code'],
+        division_code: target.division_code,
+        region_code: target.region_code,
+        zone_code: target.zone_code
+    });
+    return res.json({ status: 'success', accessRole: accessRole });
 });
 
 // 5. GET logs (Supabase mzo_insight.activity_logs)
@@ -2320,6 +2568,8 @@ function stockAllotmentScriptUrl_() {
 
 function isPortalAdmin_(user) {
     if (!user) return false;
+    const access = String(user.accessRole || '').trim().toLowerCase();
+    if (access) return access === 'admin';
     return String(user.role || user.Role || '').trim().toLowerCase() === 'admin';
 }
 

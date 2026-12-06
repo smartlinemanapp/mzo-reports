@@ -311,6 +311,25 @@
       color: var(--primary);
     }
 
+    .access-matrix-wrap { overflow-x: auto; }
+    .access-matrix { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 13px; }
+    .access-matrix th, .access-matrix td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--card-border);
+      text-align: center;
+      white-space: nowrap;
+    }
+    .access-matrix th:first-child, .access-matrix td:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      background: var(--card-bg);
+      min-width: 180px;
+    }
+    .access-matrix th { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+    .access-matrix input { width: 18px; height: 18px; accent-color: var(--primary); }
+    .access-role-select { min-width: 118px; height: 34px; }
+
     .tab-btn.active::after {
       content: '';
       position: absolute;
@@ -2020,6 +2039,7 @@
         <button class="tab-btn" data-tab="uniqueVisitorsTab" onclick="switchTab('uniqueVisitorsTab')">Visitors</button>
         <button class="tab-btn" data-tab="powerMapTab" onclick="switchTab('powerMapTab')">Power Map</button>
         <button class="tab-btn" data-tab="correctionsTab" onclick="switchTab('correctionsTab')">Corrections</button>
+        <button class="tab-btn" data-tab="accessTab" onclick="switchTab('accessTab')">Access</button>
       </div>
 
       <!-- Users Tab Content -->
@@ -2203,6 +2223,14 @@
         </div>
       </div>
 
+      <div id="accessTab" class="tab-content">
+        <div class="card">
+          <div class="card-body access-matrix-wrap">
+            <table class="access-matrix" id="accessMatrix"></table>
+          </div>
+        </div>
+      </div>
+
       <!-- Logs Tab Content -->
       <div id="logsTab" class="tab-content">
         <div class="actions-bar">
@@ -2313,10 +2341,14 @@
                   <input type="text" id="nameInput" placeholder="Officer / Staff full name" />
                 </div>
                 <div class="form-group">
-                  <label for="roleInput">System Role</label>
+                  <label for="roleInput">Role</label>
                   <select id="roleInput">
-                    <option value="">User (Standard)</option>
-                    <option value="admin">Admin (Full Access)</option>
+                    <option value="">Legacy</option>
+                    <option value="admin">Admin</option>
+                    <option value="zone">Zone</option>
+                    <option value="division">Division</option>
+                    <option value="ccc">CCC</option>
+                    <option value="viewer">Viewer</option>
                   </select>
                 </div>
               </div>
@@ -2665,7 +2697,8 @@
         logs: 'logsTab',
         visitors: 'uniqueVisitorsTab',
         powermap: 'powerMapTab',
-        corrections: 'correctionsTab'
+        corrections: 'correctionsTab',
+        access: 'accessTab'
       };
       const tabId = tabAlias[String(requestedTab || '').toLowerCase()] || requestedTab;
       if (tabId && document.getElementById(tabId)) switchTab(tabId);
@@ -2717,6 +2750,66 @@
       if (tabId === 'correctionsTab') {
         loadSuggestedCorrections();
       }
+      if (tabId === 'accessTab') {
+        loadAccessMatrix();
+      }
+    }
+
+    function escMatrix(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function paintAccessMatrix(data) {
+      const table = document.getElementById('accessMatrix');
+      if (!table) return;
+      const roles = data.roles || [];
+      const labels = { admin: 'Admin', zone: 'Zone', division: 'Division', ccc: 'CCC', viewer: 'Viewer' };
+      const head = '<tr><th></th>' + roles.map((role) => `<th>${labels[role] || escMatrix(role)}</th>`).join('') + '</tr>';
+      const body = (data.pages || []).map((page) => {
+        const cells = roles.map((role) => {
+          const on = !!(data.cells && data.cells[role] && data.cells[role][page.key]);
+          const locked = role === 'admin' && data.locked && data.locked[page.key];
+          return `<td><input type="checkbox" data-role="${escMatrix(role)}" data-page-key="${escMatrix(page.key)}"${on ? ' checked' : ''}${locked ? ' disabled' : ''}></td>`;
+        }).join('');
+        return `<tr><td>${escMatrix(page.label)}</td>${cells}</tr>`;
+      }).join('');
+      table.innerHTML = '<thead>' + head + '</thead><tbody>' + body + '</tbody>';
+      if (table.dataset.bound) return;
+      table.dataset.bound = '1';
+      table.addEventListener('change', (e) => {
+        const box = e.target.closest('input[type="checkbox"]');
+        if (!box || box.disabled) return;
+        const role = box.getAttribute('data-role');
+        const pageKey = box.getAttribute('data-page-key');
+        const allowed = box.checked;
+        fetch('/api/access/matrix', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ role: role, pageKey: pageKey, allowed: allowed })
+        }).then((res) => {
+          if (!res.ok) {
+            box.checked = !allowed;
+            showToast('Not saved', 'error');
+          }
+        }).catch(() => {
+          box.checked = !allowed;
+          showToast('Not saved', 'error');
+        });
+      });
+    }
+
+    function loadAccessMatrix() {
+      fetch('/api/access/matrix', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+        .then((res) => res.ok ? res.json() : null)
+        .then((data) => {
+          if (data && data.pages && data.roles) paintAccessMatrix(data);
+        })
+        .catch(() => {});
     }
 
     const EXTRA_SOURCES = [
@@ -3037,7 +3130,7 @@
     // Update KPI Card display values
     function updateKPIs() {
       document.getElementById('kpiTotalUsers').textContent = usersData.length;
-      document.getElementById('kpiTotalAdmins').textContent = usersData.filter(u => u.role === 'admin').length;
+      document.getElementById('kpiTotalAdmins').textContent = usersData.filter(u => (u.accessRole || u.role) === 'admin').length;
       
       // Calculate today's logins and page visits
       const todayStr = new Date().toISOString().split('T')[0];
@@ -3171,10 +3264,78 @@
       return `<div class="perm-badges-wrap">${badges.join('')}</div>`;
     }
 
+    const ACCESS_ROLE_VALUES = ['admin', 'zone', 'division', 'ccc', 'viewer'];
+
+    function roleLabel(role) {
+      const names = { admin: 'Admin', zone: 'Zone', division: 'Division', ccc: 'CCC', viewer: 'Viewer', legacy: 'Legacy' };
+      const key = String(role || '').trim().toLowerCase();
+      return names[key] || 'Legacy';
+    }
+
+    function assignedRoleValue(user) {
+      const key = String((user && (user.accessRole || user.role)) || '').trim().toLowerCase();
+      return ACCESS_ROLE_VALUES.indexOf(key) === -1 ? '' : key;
+    }
+
+    function roleOptionsHtml(selected) {
+      const options = [{ value: '', label: 'Legacy' }].concat(ACCESS_ROLE_VALUES.map((value) => ({
+        value: value,
+        label: roleLabel(value)
+      })));
+      return options.map((option) => {
+        const on = option.value === selected ? ' selected' : '';
+        return `<option value="${option.value}"${on}>${option.label}</option>`;
+      }).join('');
+    }
+
+    async function saveAccessRole(username, accessRole) {
+      try {
+        const res = await fetch('/api/admin/users/access-role', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ username: username, accessRole: accessRole })
+        });
+        if (!res.ok) {
+          showToast('Not saved', 'error');
+          return null;
+        }
+        const data = await res.json().catch(() => ({}));
+        const applied = data.accessRole || accessRole || 'legacy';
+        const user = usersData.find((row) => row.Username === username);
+        if (user) {
+          user.role = accessRole === 'admin' ? 'admin' : accessRole;
+          user.accessRole = applied;
+        }
+        return applied;
+      } catch (err) {
+        showToast('Not saved', 'error');
+        return null;
+      }
+    }
+
     function bindUserList() {
       const list = document.getElementById('userList');
       if (!list || list.dataset.bound) return;
       list.dataset.bound = '1';
+      list.addEventListener('change', (e) => {
+        const sel = e.target.closest('[data-access-for]');
+        if (!sel) return;
+        const username = sel.getAttribute('data-access-for') || '';
+        const next = sel.value;
+        const prev = sel.getAttribute('data-prev') || '';
+        saveAccessRole(username, next).then((applied) => {
+          if (!applied) {
+            sel.value = prev;
+            return;
+          }
+          const shown = ACCESS_ROLE_VALUES.indexOf(applied) === -1 ? '' : applied;
+          sel.value = shown;
+          sel.setAttribute('data-prev', shown);
+          const badge = sel.closest('.user-item') && sel.closest('.user-item').querySelector('.user-role-badge');
+          if (badge) badge.textContent = roleLabel(applied);
+        });
+      });
       list.addEventListener('click', (e) => {
         const edit = e.target.closest('[data-edit]');
         if (edit) {
@@ -3211,9 +3372,11 @@
       list.innerHTML = filteredUsers.map(user => {
         const username = user.Username || '';
         const id = esc(username);
-        const roleBadge = user.role === 'admin'
-          ? '<span class="badge badge-admin">Admin</span>'
-          : '<span class="badge badge-user">User</span>';
+        const roleKey = assignedRoleValue(user);
+        const roleName = roleLabel(user.accessRole || (roleKey || 'legacy'));
+        const roleBadge = roleKey === 'admin'
+          ? `<span class="badge badge-admin user-role-badge">${roleName}</span>`
+          : `<span class="badge badge-user user-role-badge">${roleName}</span>`;
         const scope = [user.region_code, user.division_code, user.ccc_code].filter(Boolean).join(' · ') || '—';
         const open = openUsername === username;
         const used = usedStamp(username);
@@ -3227,6 +3390,7 @@
               <i class="fas fa-chevron-down user-chevron" aria-hidden="true"></i>
             </button>
             <div class="user-detail">
+              <select class="select-input access-role-select" data-access-for="${id}" data-prev="${roleKey}">${roleOptionsHtml(roleKey)}</select>
               <div class="user-facts">
                 ${userFact('Scope', esc(scope))}
                 ${userFact('Used', used.when ? esc(used.text + ' · ' + used.when) : (lastUsedReady ? '—' : '…'))}
@@ -3982,7 +4146,7 @@
       document.getElementById('usernameInput').disabled = !!lockUsername;
       document.getElementById('pinInput').value = '';
       document.getElementById('nameInput').value = user.Name || '';
-      document.getElementById('roleInput').value = user.role || '';
+      document.getElementById('roleInput').value = assignedRoleValue(user);
       setSsAuthUIFromValue(user['ss-autho'] || '');
       document.getElementById('dtrAuthInput').value = user['dtr-autho'] || '';
       setUnitAuthUIFromValue('dd', user['dd-autho'] || '');

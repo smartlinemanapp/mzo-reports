@@ -4525,7 +4525,7 @@
                   <button class="theme-toggle" id="uploadListBtn" title="Sheet links" aria-label="Sheet links" hidden type="button">
                     <i class="fas fa-table"></i>
                   </button>
-                  <button class="theme-toggle" id="btnExecutiveBriefingHeader" title="Critical Analytics (Priority Bottlenecks)" type="button" onclick="openPage('executive_briefing.html', 'Critical Analytics')">
+                  <button class="theme-toggle" id="btnExecutiveBriefingHeader" data-page="executive_briefing.html" title="Critical Analytics (Priority Bottlenecks)" type="button" onclick="openPage('executive_briefing.html', 'Critical Analytics')">
                     <i class="fas fa-bell bell-ring-alert"></i>
                   </button>
                   <button class="theme-toggle" id="themeToggleBtn" title="Toggle theme">
@@ -4972,6 +4972,10 @@
                   <a class="sub-option" href="/admin.html">
                     <div class="app-icon maintenance"><i class="fas fa-cubes"></i></div>
                     <span class="app-label">Structure</span>
+                  </a>
+                  <a class="sub-option" href="/admin_users.html?tab=access">
+                    <div class="app-icon priority"><i class="fas fa-table-cells"></i></div>
+                    <span class="app-label">Access</span>
                   </a>
                 </div>
               </div>
@@ -5470,6 +5474,7 @@
 
     async function openPage(page, title, datasetKey, opts) {
       opts = opts || {};
+      if (window.mzoIsDenied && window.mzoIsDenied(page)) return;
 
       // External services requiring Google Authentication (e.g. GridMind AI) cannot run inside an iframe
       // because Google blocks third-party cookies and iframe OAuth (Error 403 Forbidden).
@@ -5912,15 +5917,75 @@
     window.addEventListener("DOMContentLoaded", () => {
       console.log("DOM Content Loaded - Initializing...");
 
-      // Show User Credentials Admin button and card if logged-in user is an admin
+      function mzoPagePath(value) {
+        return String(value || '').split('?')[0].split('#')[0].replace(/^\/+/, '').toLowerCase();
+      }
+
+      function deniedFromProfile(profile) {
+        const role = String((profile && (profile.accessRole || profile.role)) || '').trim().toLowerCase();
+        const adminPages = ['admin_users.html', 'admin.html'];
+        if (role === 'admin') return [];
+        if (role === 'zone') return adminPages;
+        if (role === 'division' || role === 'ccc' || role === 'viewer') {
+          return adminPages.concat(['executive_briefing.html']);
+        }
+        return adminPages;
+      }
+
+      window.mzoIsDenied = function (page) {
+        const denied = window.__mzoDeniedPages;
+        if (!denied) return false;
+        return denied.has(mzoPagePath(page));
+      };
+
+      window.mzoApplyDenied = function (deniedList) {
+        window.__mzoDeniedPages = new Set((deniedList || []).map(mzoPagePath));
+        document.querySelectorAll('[data-page]').forEach((el) => {
+          const denied = window.mzoIsDenied(el.getAttribute('data-page'));
+          el.dataset.pageDenied = denied ? '1' : '';
+          if (denied) {
+            el.hidden = true;
+            el.style.setProperty('display', 'none', 'important');
+          }
+        });
+        const adminCard = document.getElementById('adminSectionCard');
+        if (adminCard) {
+          let any = false;
+          adminCard.querySelectorAll('a.sub-option').forEach((link) => {
+            const href = mzoPagePath(link.getAttribute('href') || '');
+            const denied = window.mzoIsDenied(href);
+            link.dataset.pageDenied = denied ? '1' : '';
+            if (denied) {
+              link.hidden = true;
+              link.style.setProperty('display', 'none', 'important');
+            } else {
+              any = true;
+            }
+          });
+          adminCard.dataset.pageDenied = any ? '' : '1';
+          adminCard.style.display = any ? 'block' : 'none';
+        }
+        document.querySelectorAll('#mainPage .report-card').forEach((card) => {
+          if (card.id === 'favoritesCard' || card.id === 'adminSectionCard' || card.classList.contains('loss-chart-card')) return;
+          const options = card.querySelectorAll('a.sub-option, button[data-page]');
+          if (!options.length) return;
+          const visible = Array.from(options).some((el) => el.dataset.pageDenied !== '1');
+          card.dataset.pageDenied = visible ? '' : '1';
+          if (!visible) card.style.display = 'none';
+        });
+        const upload = document.getElementById('uploadListBtn');
+        if (upload && window.mzoIsDenied('sheet_links.html')) {
+          upload.hidden = true;
+          upload.dataset.pageDenied = '1';
+        }
+        if (typeof window.mzoRerenderVisits === 'function') window.mzoRerenderVisits();
+      };
+
       try {
         const userProfileRaw = localStorage.getItem('mzo_user_profile');
-        let isAdmin = false;
+        let profile = {};
         if (userProfileRaw) {
-          const profile = JSON.parse(userProfileRaw);
-          if (profile.role === 'admin') {
-            isAdmin = true;
-          }
+          profile = JSON.parse(userProfileRaw);
           if (window.MzoScope && !window.MzoScope.isUnscoped()) {
             const scope = window.MzoScope.getScope();
             const sub = document.querySelector('.header-texts .subtitle');
@@ -5929,13 +5994,13 @@
             }
           }
         }
-        
-        const adminCard = document.getElementById('adminSectionCard');
-        if (isAdmin) {
-          if (adminCard) adminCard.style.display = 'block';
-        } else if (adminCard) {
-          adminCard.remove();
-        }
+        window.mzoApplyDenied(deniedFromProfile(profile));
+        fetch('/api/me/access', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+          .then((res) => res.ok ? res.json() : null)
+          .then((data) => {
+            if (data && Array.isArray(data.denied)) window.mzoApplyDenied(data.denied);
+          })
+          .catch(() => {});
       } catch (e) {
         console.error("Error verifying admin role:", e);
       }
@@ -5991,7 +6056,7 @@
       function initUploadPanel() {
         const openBtn = document.getElementById('uploadListBtn');
         if (!openBtn) return;
-        if (!canViewUploadList()) {
+        if (!canViewUploadList() || (window.mzoIsDenied && window.mzoIsDenied('sheet_links.html'))) {
           openBtn.hidden = true;
           return;
         }
@@ -6453,6 +6518,7 @@
           (pages || []).forEach((item) => {
             const path = String(item.path || '').toLowerCase();
             if (!path || seen.has(path)) return;
+            if (window.mzoIsDenied && window.mzoIsDenied(path)) return;
             const original = sources.find((el) => pageKey(el) === path);
             if (!original) return;
             seen.add(path);
@@ -6468,9 +6534,16 @@
           if (typeof window.mzoPaintRowDates === 'function') window.mzoPaintRowDates();
         }
 
+        let lastVisitPages = [];
+        window.mzoRerenderVisits = function () {
+          renderVisits(lastVisitPages);
+        };
         fetch('/api/me/visits', { credentials: 'same-origin' })
           .then((res) => res.ok ? res.json() : null)
-          .then((data) => renderVisits((data && data.pages) || []))
+          .then((data) => {
+            lastVisitPages = (data && data.pages) || [];
+            renderVisits(lastVisitPages);
+          })
           .catch(() => renderVisits([]));
 
         if (reportGrid && !reportGrid.dataset.favBound) {
@@ -6514,10 +6587,16 @@
               dropdown.innerHTML = '';
             }
             const cards = document.querySelectorAll('#mainPage .report-card');
-            cards.forEach((card) => {
-              if (card.classList.contains('loss-chart-card')) return;
-              card.style.display = '';
-              card.querySelectorAll('.sub-option').forEach((opt) => opt.style.display = '');
+          cards.forEach((card) => {
+            if (card.classList.contains('loss-chart-card')) return;
+            if (card.dataset.pageDenied === '1') {
+              card.style.display = 'none';
+              return;
+            }
+            card.style.display = '';
+              card.querySelectorAll('.sub-option').forEach((opt) => {
+                opt.style.display = opt.dataset.pageDenied === '1' ? 'none' : '';
+              });
               if (!card.classList.contains('always-open') && window.innerWidth <= 768) {
                 card.classList.add('collapsed');
                 const chevron = card.querySelector('.chevron');
@@ -6536,6 +6615,10 @@
 
           cards.forEach((card) => {
             if (card.classList.contains('loss-chart-card')) return;
+            if (card.dataset.pageDenied === '1') {
+              card.style.display = 'none';
+              return;
+            }
 
             const cardTitle = card.querySelector('.card-title')?.textContent.trim() || '';
             const cardTitleLower = cardTitle.toLowerCase();
@@ -6545,6 +6628,10 @@
             let hasVisibleSubOption = false;
 
             subOptions.forEach((option) => {
+              if (option.dataset.pageDenied === '1') {
+                option.style.display = 'none';
+                return;
+              }
               const label = option.querySelector('.app-label')?.textContent.trim() || '';
               const pageName = (option.getAttribute('data-page') || option.dataset.page || '').toLowerCase();
               const datasetName = (option.getAttribute('data-dataset') || '').toLowerCase();
