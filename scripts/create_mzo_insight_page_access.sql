@@ -1,8 +1,9 @@
 -- Page access matrix for portal login.
 -- Do not run this from the app. Run it once in the Supabase SQL Editor
--- on the project that serves login (mzo_insight.portal_users):
---   gmasnqebdogtavoudbke when INSIGHT_LIVE is on,
---   otherwise unsmtschmcvftfqwabaq.
+-- of project gmasnqebdogtavoudbke (mzo_insight).
+-- Login uses that project while INSIGHT_LIVE is on. A preview of this
+-- branch logged that host as live for login. The old project
+-- unsmtschmcvftfqwabaq is used only when INSIGHT_LIVE is off.
 -- Until this table exists, the server uses the same default matrix in code.
 --
 -- anon and authenticated cannot read or write this table.
