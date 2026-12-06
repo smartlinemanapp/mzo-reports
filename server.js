@@ -20,6 +20,11 @@ app.use((req, res, next) => {
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     res.setHeader('Content-Security-Policy', "frame-ancestors 'self'");
+    // HSTS is ignored on plain HTTP, including localhost. No script-src:
+    // pages load Google Fonts, CDNs, Sheets, Supabase, and map tiles.
+    res.setHeader('Strict-Transport-Security', 'max-age=15552000');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), payment=(), usb=()');
+    res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
     next();
 });
 const publicStatic = express.static(path.join(__dirname));
@@ -980,7 +985,7 @@ app.get('/api/structures', (req, res) => {
 });
 
 // API endpoint to POST (update) the structure data
-app.post('/api/structures/update', (req, res) => {
+app.post('/api/structures/update', requireAdmin, (req, res) => {
     const updatedStructures = req.body;
 
     if (!Array.isArray(updatedStructures)) {
@@ -1092,13 +1097,34 @@ app.post('/api/logout', (req, res) => {
 
 // --- Admin User Management & Logging Endpoints ---
 
-function requireAdmin(req, res, next) {
-    if (!req.user || req.user.role !== 'admin') {
-        if (req.xhr || req.headers.accept?.includes('application/json')) {
-            return res.status(403).json({ status: 'error', message: 'Forbidden: Admin access required.' });
-        } else {
-            return res.redirect('/index.html');
-        }
+/**
+ * Role and office scope live in portal_users. The session cookie lasts 24h so
+ * a demotion would otherwise keep working until logout. Sensitive routes call
+ * this and trust the directory when it returns the user. A failed or empty
+ * lookup keeps the session so a Supabase blip does not log everyone out.
+ */
+async function freshPortalUser_(req) {
+    const session = req.user || null;
+    if (!session) return null;
+    try {
+        const users = await usersForDirectory({ forceRefresh: true });
+        const key = String(session.Username || session.username || '').trim().toLowerCase();
+        if (!key) return session;
+        const list = Array.isArray(users) ? users : [];
+        const fresh = list.find((u) => u && u.Username && String(u.Username).trim().toLowerCase() === key);
+        if (fresh) return portalUserForClient(fresh);
+        if (list.length > 0) return null;
+    } catch (err) {
+        console.warn('[Auth] profile refresh failed:', err.message);
+    }
+    return session;
+}
+
+async function requireAdmin(req, res, next) {
+    const user = await freshPortalUser_(req);
+    req.user = user || null;
+    if (!isPortalAdmin_(req.user)) {
+        return res.status(403).json({ status: 'error', message: 'Forbidden: Admin access required.', code: 'forbidden' });
     }
     next();
 }
@@ -1112,11 +1138,14 @@ function canManageImportantSheets(user) {
     return flag === 'edit' || flag === 'y' || flag === 'all';
 }
 
-function requireSheetsEditor(req, res, next) {
+async function requireSheetsEditor(req, res, next) {
+    const user = await freshPortalUser_(req);
+    req.user = user || null;
     if (!canManageImportantSheets(req.user)) {
         return res.status(403).json({
             status: 'error',
-            message: 'Forbidden: Important Sheets manage access required.'
+            message: 'Forbidden: Important Sheets manage access required.',
+            code: 'forbidden'
         });
     }
     next();
@@ -1643,6 +1672,9 @@ app.get('/api/power-map/meta', async (req, res) => {
 // 6.5. Edit sheet row (Power Map Admin Edit - Supabase Table version)
 app.post('/api/admin/edit-sheet-row', async (req, res) => {
     if (!req.user) return res.status(401).json({ status: 'error', message: 'Unauthorized' });
+    const freshEditor = await freshPortalUser_(req);
+    if (!freshEditor) return res.status(401).json({ status: 'error', message: 'Unauthorized', code: 'unauthorized' });
+    req.user = freshEditor;
     try {
         const { rowKeyColumn, rowKeyValue, columnName, newValue, connectionTarget } = req.body;
         
@@ -1735,6 +1767,9 @@ app.post('/api/admin/edit-sheet-row', async (req, res) => {
 // 6.6. Append sheet row (Power Map Admin Add Substation - Supabase version)
 app.post('/api/admin/append-sheet-row', async (req, res) => {
     if (!req.user) return res.status(401).json({ status: 'error', message: 'Unauthorized' });
+    const freshEditor = await freshPortalUser_(req);
+    if (!freshEditor) return res.status(401).json({ status: 'error', message: 'Unauthorized', code: 'unauthorized' });
+    req.user = freshEditor;
     try {
         const { rowData } = req.body;
         
@@ -1814,6 +1849,9 @@ app.post('/api/admin/append-sheet-row', async (req, res) => {
 // 6.7. Add connection (Power Map Admin Add Connection - Supabase version)
 app.post('/api/admin/add-connection', async (req, res) => {
     if (!req.user) return res.status(401).json({ status: 'error', message: 'Unauthorized' });
+    const freshEditor = await freshPortalUser_(req);
+    if (!freshEditor) return res.status(401).json({ status: 'error', message: 'Unauthorized', code: 'unauthorized' });
+    req.user = freshEditor;
     try {
         const { sourceSubstation, targetSubstation, rl, conductorSize, peakLoad } = req.body;
         
@@ -2237,11 +2275,11 @@ function buildUsersCsv(users, includeSecrets) {
  * Login always uses getLoginCredentials. Tests may stub this loader only when
  * MZO_TEST=1 so the CSV and PIN-grant routes can be checked without Supabase.
  */
-async function usersForDirectory() {
+async function usersForDirectory(options) {
     if (process.env.MZO_TEST === '1' && typeof global.__mzoTestUsers === 'function') {
         return global.__mzoTestUsers();
     }
-    return getLoginCredentials();
+    return getLoginCredentials(options || {});
 }
 
 const pinGrantFailures = new Map();
@@ -2259,13 +2297,20 @@ function notePinGrantFailure(key) {
     pinGrantFailures.set(key, recent);
 }
 
-// 7. GET local users list formatted as CSV (mirroring Google Sheets format for backwards compatibility)
-// Non-admins do not receive PIN or other password-like columns. Admins keep the full row.
+// Admin directory CSV. Peak Load and simplified NSC use /api/auth/pin-grant
+// instead of this file. The role is read from portal_users, not the cookie.
 app.get('/api/users-csv', async (req, res) => {
+    const user = await freshPortalUser_(req);
+    if (!user) {
+        return res.status(401).json({ status: 'error', message: 'Unauthorized', code: 'unauthorized' });
+    }
+    req.user = user;
+    if (!isPortalAdmin_(user)) {
+        return res.status(403).json({ status: 'error', message: 'Forbidden: Admin access required.', code: 'forbidden' });
+    }
     try {
         const users = await usersForDirectory();
-        const includeSecrets = isPortalAdmin_(req.user);
-        const csv = buildUsersCsv(users, includeSecrets);
+        const csv = buildUsersCsv(users, true);
         res.setHeader('Content-Type', 'text/csv');
         res.setHeader('Cache-Control', 'private, no-store');
         res.send(csv);
@@ -2323,6 +2368,16 @@ function isPortalAdmin_(user) {
     return String(user.role || user.Role || '').trim().toLowerCase() === 'admin';
 }
 
+/** Zone-wide briefing: admin, or no region / division / CCC (MzoScope level zone). */
+function canViewExecutiveBriefing_(user) {
+    if (!user) return false;
+    if (isPortalAdmin_(user)) return true;
+    const region = String(user.region_code || '').trim();
+    const division = String(user.division_code || '').trim();
+    const ccc = String(user.ccc_code || '').trim();
+    return !region && !division && !ccc;
+}
+
 function flagAuthoYes_(raw) {
     const flag = String(raw || '').trim().toLowerCase();
     return ['y', 'yes', '1', 'true', 'upload', 'allot'].includes(flag);
@@ -2357,15 +2412,7 @@ function canCancelStockAllotment_(user) {
 
 async function resolveStockUser_(req) {
     if (!req.user || !req.user.Username) return req.user || null;
-    try {
-        const users = await getLoginCredentials({ forceRefresh: true });
-        const key = String(req.user.Username).trim().toLowerCase();
-        const fresh = users.find((u) => u.Username && String(u.Username).trim().toLowerCase() === key);
-        if (fresh) return fresh;
-    } catch (e) {
-        console.warn('[stock auth] profile refresh failed:', e.message);
-    }
-    return req.user;
+    return freshPortalUser_(req);
 }
 
 function requireStockAllotmentLogin_(req, res) {
@@ -3318,22 +3365,8 @@ function canUploadNsc_(user) {
 }
 
 async function resolveNscUploadUser_(req) {
-    const session = req.user || null;
-    if (!session || !session.Username) return null;
-    try {
-        const users = await getLoginCredentials({ forceRefresh: true });
-        const key = String(session.Username).trim().toLowerCase();
-        const fresh = users.find((u) => u.Username && String(u.Username).trim().toLowerCase() === key);
-        if (fresh) {
-            if (!isPortalAdmin_(fresh) && isPortalAdmin_(session)) {
-                fresh.role = session.role || 'admin';
-            }
-            return fresh;
-        }
-    } catch (e) {
-        console.warn('[NSC auth] profile refresh failed:', e.message);
-    }
-    return session;
+    if (!req.user || !req.user.Username) return null;
+    return freshPortalUser_(req);
 }
 
 function ensureDataDir_() {
@@ -4304,21 +4337,8 @@ function canUploadDefective_(user) {
 }
 
 async function resolveDefectiveUser_(req) {
-    const session = req.user || null;
-    try {
-        const users = await getLoginCredentials({ forceRefresh: true });
-        const key = String((session && session.Username) || '').trim().toLowerCase();
-        const fresh = users.find((u) => u.Username && String(u.Username).trim().toLowerCase() === key);
-        if (fresh) {
-            if (!isPortalAdmin_(fresh) && isPortalAdmin_(session)) {
-                fresh.role = session.role || 'admin';
-            }
-            return fresh;
-        }
-    } catch (e) {
-        console.warn('[Defective auth] profile refresh failed:', e.message);
-    }
-    return session;
+    if (!req.user || !req.user.Username) return req.user || null;
+    return freshPortalUser_(req);
 }
 
 const DEFECTIVE_META_FILE = path.join(NSC_DATA_DIR, 'defective_meta.json');
@@ -4386,7 +4406,6 @@ app.get('/api/defective/meta', async (req, res) => {
         canSync,
         isAdmin: isPortalAdmin_(user),
         sheetScriptUrl: canUpload && DEFECTIVE_SHEET_SCRIPT_URL ? DEFECTIVE_SHEET_SCRIPT_URL : '',
-        spreadsheetId: DEFECTIVE_SPREADSHEET_ID,
         summaryCsvUrl,
         detailsCsvUrl,
         version: version || null,
@@ -4489,21 +4508,8 @@ function canSyncDisconnection_(user) {
 }
 
 async function resolveDisconnectionUser_(req) {
-    const session = req.user || null;
-    try {
-        const users = await getLoginCredentials({ forceRefresh: true });
-        const key = String((session && session.Username) || '').trim().toLowerCase();
-        const fresh = users.find((u) => u.Username && String(u.Username).trim().toLowerCase() === key);
-        if (fresh) {
-            if (!isPortalAdmin_(fresh) && isPortalAdmin_(session)) {
-                fresh.role = session.role || 'admin';
-            }
-            return fresh;
-        }
-    } catch (e) {
-        console.warn('[Discon auth] profile refresh failed:', e.message);
-    }
-    return session;
+    if (!req.user || !req.user.Username) return req.user || null;
+    return freshPortalUser_(req);
 }
 
 app.get('/api/disconnection/meta', async (req, res) => {
@@ -4817,6 +4823,19 @@ app.get('/api/nsc/followup-meta', (req, res) => {
     });
 });
 
+/** Published /d/e/ CSV links may be repeated here. Storage, script, and raw file URLs stay off this poll. */
+function catalogCsvUrlForClient_(url) {
+    const value = String(url || '').trim();
+    if (!value) return '';
+    if (/supabase\.co/i.test(value)) return '';
+    if (/script\.google\.com/i.test(value)) return '';
+    if (/[?&](token|access_token|key|sig|signature)=/i.test(value)) return '';
+    if (/\/gviz\/tq/i.test(value)) return '';
+    if (/\/export\?/i.test(value)) return '';
+    if (/docs\.google\.com\/spreadsheets\/d\/(?!e\/)/i.test(value)) return '';
+    return value;
+}
+
 app.get('/api/hub/versions', async (req, res) => {
     if (!req.user) {
         return res.status(401).json({ status: 'error', message: 'Unauthorized' });
@@ -4936,6 +4955,12 @@ app.get('/api/hub/versions', async (req, res) => {
     // metadata version so homepage Sync cannot download a stale csvUrl.
     delete versions.CACHE_PENDING_MC;
     csvUrls.CACHE_PENDING_MC = PENDING_MC_SHEET_FALLBACK_URL;
+
+    Object.keys(csvUrls).forEach((key) => {
+        const safe = catalogCsvUrlForClient_(csvUrls[key]);
+        if (safe) csvUrls[key] = safe;
+        else delete csvUrls[key];
+    });
 
     res.setHeader('Cache-Control', 'private, max-age=15, must-revalidate');
     return res.json({ status: 'success', versions, csvUrls });
@@ -5389,6 +5414,14 @@ function buildExecutiveBriefing_(meta) {
 }
 
 app.get('/api/executive/briefing', async (req, res) => {
+    const user = await freshPortalUser_(req);
+    if (!user) {
+        return res.status(401).json({ status: 'error', message: 'Unauthorized', code: 'unauthorized' });
+    }
+    req.user = user;
+    if (!canViewExecutiveBriefing_(user)) {
+        return res.status(403).json({ status: 'error', message: 'Forbidden', code: 'forbidden' });
+    }
     try {
         const [pendingMcMeta, loadExtMeta, disconMeta, defectiveMeta, nscMeta] = await Promise.all([
             readPendingMcMeta_().catch(() => null),
