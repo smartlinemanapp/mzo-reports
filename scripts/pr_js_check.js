@@ -30,6 +30,7 @@ function filesToCheck() {
     walk(path.join(root, 'api'), files);
     files.push(path.join(root, 'scripts', 'pr_js_check.js'));
     files.push(path.join(root, 'scripts', 'test_phase1_security.js'));
+    files.push(path.join(root, 'scripts', 'test_page_access.js'));
     files.push(path.join(root, 'scripts', 'check_precache.js'));
     files.push(path.join(root, 'scripts', 'check_cache_version.js'));
     files.push(path.join(root, 'scripts', 'smoke_pages.js'));
