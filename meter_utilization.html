@@ -8,7 +8,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="mzo_data_hub.js"></script>
   <script src="mzo_scope.js?v=12"></script>
@@ -38,7 +37,7 @@
     }
 
     body {
-      font-family: 'Outfit', sans-serif;
+      font-family: var(--mzo-font, -apple-system, 'Segoe UI', Roboto, sans-serif);
       background: #f8fafc;
       color: var(--text-main);
       line-height: 1.35;
@@ -956,6 +955,63 @@
         font-size: 11px;
       }
     }
+
+    /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens. */
+    html[data-mzo-theme] {
+      --primary: var(--mzo-brand-solid);
+      --primary-dark: var(--mzo-brand);
+      --bg-color: var(--mzo-bg);
+      --card-bg: var(--mzo-surface);
+      --text-main: var(--mzo-text);
+      --text-muted: var(--mzo-text-2);
+      --success: var(--mzo-ok);
+      --warning: var(--mzo-warn);
+      --danger: var(--mzo-bad);
+      --border-color: var(--mzo-line);
+    }
+    html[data-mzo-theme="dark"] { --primary: var(--mzo-brand); }
+    html[data-mzo-theme] body { background: var(--mzo-bg); color: var(--mzo-text); font-family: var(--mzo-font); }
+    /* Header: calm surface bar, same as Pending NSC. */
+    html[data-mzo-theme] .header { background: var(--mzo-surface); color: var(--mzo-text); border-bottom: 1px solid var(--mzo-line); box-shadow: var(--mzo-shadow); }
+    html[data-mzo-theme] .header-left h1 { color: var(--mzo-text); }
+    html[data-mzo-theme] .sync-status { color: var(--mzo-text-2); }
+    html[data-mzo-theme] .filter-toggle { color: var(--mzo-text); border-color: var(--mzo-line); }
+    html[data-mzo-theme] .filter-toggle[aria-expanded="true"] { color: var(--mzo-brand); border-color: var(--mzo-brand); background: var(--mzo-brand-soft); }
+    html[data-mzo-theme] .filters { background: var(--mzo-surface); }
+    @media (min-width: 1101px) { html[data-mzo-theme] .filters { background: transparent; } }
+    html[data-mzo-theme] select, html[data-mzo-theme] .search-box, html[data-mzo-theme] .download-btn, html[data-mzo-theme] .btn-office-pref,
+    html[data-mzo-theme] .date-item, html[data-mzo-theme] #detailSearchInput {
+      background: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line);
+    }
+    html[data-mzo-theme] select:disabled { background: var(--mzo-surface-2); color: var(--mzo-text-2); }
+    html[data-mzo-theme] .search-box input { color: var(--mzo-text); }
+    html[data-mzo-theme] .search-box input::placeholder, html[data-mzo-theme] #detailSearchInput::placeholder { color: var(--mzo-text-2); }
+    html[data-mzo-theme] .download-btn:hover, html[data-mzo-theme] .btn-office-pref:hover { background: var(--mzo-surface-2); color: var(--mzo-brand); border-color: var(--mzo-brand); }
+    html[data-mzo-theme] .table-section, html[data-mzo-theme] .tab-nav, html[data-mzo-theme] .phase-tabs,
+    html[data-mzo-theme] .modal-content, html[data-mzo-theme] .search-container { background: var(--mzo-surface); border-color: var(--mzo-line); }
+    html[data-mzo-theme] .utilization-table th, html[data-mzo-theme] .details-table th, html[data-mzo-theme] .detail-grid { background: var(--mzo-surface-2); color: var(--mzo-text-2); }
+    html[data-mzo-theme] .utilization-table td, html[data-mzo-theme] .details-table td { color: var(--mzo-text); }
+    html[data-mzo-theme] .sortable:hover { background: var(--mzo-line) !important; color: var(--mzo-brand) !important; }
+    html[data-mzo-theme] .utilization-table tr:hover, html[data-mzo-theme] .details-table tr:hover { background: var(--mzo-surface-2); }
+    html[data-mzo-theme] .utilization-table tr[style*="248, 250, 252"] { background: var(--mzo-surface-2) !important; }
+    html[data-mzo-theme] .tab-link, html[data-mzo-theme] .phase-pill { background: var(--mzo-surface-2); color: var(--mzo-text-2); }
+    html[data-mzo-theme] .tab-link:hover, html[data-mzo-theme] .phase-pill:hover { background: var(--mzo-line); color: var(--mzo-text); }
+    html[data-mzo-theme] .tab-link.active, html[data-mzo-theme] .tab-link.active:hover, html[data-mzo-theme] .phase-pill.active {
+      background: var(--mzo-brand-solid); border-color: var(--mzo-brand-solid); color: var(--mzo-on-brand); box-shadow: none;
+    }
+    html[data-mzo-theme] .progress-bar-container { background: var(--mzo-line) !important; }
+    html[data-mzo-theme] .badge-nsc { background: var(--mzo-ok-soft); color: var(--mzo-ok); }
+    html[data-mzo-theme] .badge-rep { background: var(--mzo-info-soft); color: var(--mzo-info); }
+    html[data-mzo-theme] .badge-hand { background: var(--mzo-warn-soft); color: var(--mzo-warn); }
+    html[data-mzo-theme] #loadingOverlay { background: var(--mzo-overlay); color: var(--mzo-text); }
+    html[data-mzo-theme] .spinner { border-color: var(--mzo-line); border-top-color: var(--mzo-brand); }
+    html[data-mzo-theme] .modal-overlay { background: var(--mzo-overlay); }
+    html[data-mzo-theme] .modal-header { background: var(--mzo-surface-2); color: var(--mzo-text); border-bottom: 1px solid var(--mzo-line); }
+    html[data-mzo-theme] .modal-title { color: var(--mzo-text); }
+    html[data-mzo-theme] #modalOfficeName { color: var(--mzo-text-2) !important; }
+    html[data-mzo-theme] .modal-header .download-btn, html[data-mzo-theme] .modal-header .close-btn { color: var(--mzo-text); border-color: var(--mzo-line); }
+    html[data-mzo-theme] .modal-header .close-btn:hover, html[data-mzo-theme] .close-btn:hover { background: var(--mzo-bad-soft); color: var(--mzo-bad); }
+    html[data-mzo-theme] .smart-toggle:hover { background: var(--mzo-brand-soft); }
   </style>
 </head>
 <body>

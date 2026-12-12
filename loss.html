@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <script src="/mzo_errors.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/mzo_theme.js?v=2"></script>
     <title>Performance Parameters: Malda Zone</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
@@ -13,9 +14,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="mzo_data_hub.js"></script>
     <script src="mzo_scope.js?v=2"></script>
+    <script src="mzo_standing.js?v=2"></script>
     <script src="mzo_presets_hub.js"></script>
-    <!-- Google Fonts - Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         /* Base styles */
         body {
@@ -1079,6 +1079,57 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="/mzo_ui.css?v=2">
+    <style>
+        /* Shared look (mzo_ui.css): page colours follow the app theme. */
+        html[data-mzo-theme] body { background-color: var(--mzo-bg); color: var(--mzo-text); font-family: var(--mzo-font); }
+        html[data-mzo-theme] h2, html[data-mzo-theme] .filter-group label, html[data-mzo-theme] .comparison-option-group label { color: var(--mzo-text) !important; }
+        html[data-mzo-theme] .header-as-on { color: var(--mzo-text-2); }
+        html[data-mzo-theme] .filters-container, html[data-mzo-theme] .comparison-options { background-color: var(--mzo-surface); border-color: var(--mzo-line); }
+        html[data-mzo-theme] .filters label { color: var(--mzo-text-2) !important; }
+        html[data-mzo-theme] select, html[data-mzo-theme] .filters select {
+            background-color: var(--mzo-surface) !important; color: var(--mzo-text) !important; border-color: var(--mzo-line) !important;
+        }
+        html[data-mzo-theme] select:disabled { background-color: var(--mzo-surface-2) !important; color: var(--mzo-text-2) !important; }
+        html[data-mzo-theme] .checkbox-group { background-color: transparent; }
+        html[data-mzo-theme] .checkbox-item { background-color: var(--mzo-surface); border-color: var(--mzo-line); color: var(--mzo-text-2); }
+        html[data-mzo-theme] .checkbox-item:hover { background-color: var(--mzo-surface-2); color: var(--mzo-text); border-color: var(--mzo-text-2); }
+        html[data-mzo-theme] .checkbox-item:has(input:checked) { background-color: var(--mzo-brand-soft); border-color: var(--mzo-brand); color: var(--mzo-brand); }
+        html[data-mzo-theme] .checkbox-item input[type="checkbox"], html[data-mzo-theme] .comparison-option-group input[type="radio"] { accent-color: var(--mzo-brand-solid); }
+        html[data-mzo-theme] .tab-container, html[data-mzo-theme] .chart-container, html[data-mzo-theme] #dataTableWrapper, html[data-mzo-theme] #regionTableWrapper, html[data-mzo-theme] .view-toggle-container {
+            background-color: var(--mzo-surface); border-color: var(--mzo-line); box-shadow: var(--mzo-shadow);
+        }
+        html[data-mzo-theme] .tab-button { background-color: var(--mzo-surface-2); color: var(--mzo-text-2); }
+        html[data-mzo-theme] .tab-button:hover:not(.active) { background-color: var(--mzo-line); color: var(--mzo-text); }
+        html[data-mzo-theme] .tab-button.active, html[data-mzo-theme] .view-toggle-btn.active, html[data-mzo-theme] .sub-tab-btn.active,
+        html[data-mzo-theme] .comparison-sub-tab-button.active, html[data-mzo-theme] .toggle-button, html[data-mzo-theme] .options-row .option-buttons button {
+            background-color: var(--mzo-brand-solid); border-color: var(--mzo-brand-solid); color: var(--mzo-on-brand);
+        }
+        html[data-mzo-theme] .view-toggle-btn { color: var(--mzo-text-2); }
+        html[data-mzo-theme] .sub-tab-btn, html[data-mzo-theme] .comparison-sub-tab-button { background-color: var(--mzo-surface); color: var(--mzo-text-2); border-color: var(--mzo-line); }
+        html[data-mzo-theme] .sub-tab-btn:hover, html[data-mzo-theme] .comparison-sub-tab-button:hover:not(.active) { background-color: var(--mzo-surface-2); color: var(--mzo-text); }
+        html[data-mzo-theme] .maximize-chart-btn { background: var(--mzo-surface-2); color: var(--mzo-text-2); border-color: var(--mzo-line); }
+        html[data-mzo-theme] body.chart-max-view { background-color: var(--mzo-bg); }
+        html[data-mzo-theme] #chartMessage, html[data-mzo-theme] .loader-overlay { background-color: var(--mzo-overlay); color: var(--mzo-text); }
+        html[data-mzo-theme] #differenceTooltip { background: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line); }
+        html[data-mzo-theme] #differenceTooltip .month-title { color: var(--mzo-text); }
+        html[data-mzo-theme] #differenceTooltip .metric-title { color: var(--mzo-brand); }
+        html[data-mzo-theme] #differenceTooltip hr { background-color: var(--mzo-line); }
+        html[data-mzo-theme] #dataTable th, html[data-mzo-theme] #regionTable th, html[data-mzo-theme] #dataTable th:first-child, html[data-mzo-theme] #regionTable td:first-child {
+            background-color: var(--mzo-surface-2); color: var(--mzo-text);
+        }
+        html[data-mzo-theme] #dataTable td, html[data-mzo-theme] #regionTable td { color: var(--mzo-text); border-color: var(--mzo-line); }
+        html[data-mzo-theme] #dataTable td:first-child, html[data-mzo-theme] #regionTable td:nth-child(2) { background-color: var(--mzo-surface); }
+        html[data-mzo-theme] #regionTable tr:nth-child(even) { background-color: var(--mzo-surface-2); }
+        html[data-mzo-theme] #regionTable tr:hover, html[data-mzo-theme] .ccc-row:hover { background-color: var(--mzo-brand-soft) !important; }
+        html[data-mzo-theme] .zone-row, html[data-mzo-theme] .region-row, html[data-mzo-theme] .division-row, html[data-mzo-theme] .options-row td { background-color: var(--mzo-surface-2); }
+        html[data-mzo-theme] .ccc-row { background-color: var(--mzo-surface); }
+        html[data-mzo-theme] .positive, html[data-mzo-theme] #differenceTooltip .increase { color: var(--mzo-bad); }
+        html[data-mzo-theme] .negative, html[data-mzo-theme] #differenceTooltip .decrease { color: var(--mzo-ok); }
+        html[data-mzo-theme] #dataTableWrapper::-webkit-scrollbar-track { background: var(--mzo-surface-2); }
+        html[data-mzo-theme] #dataTableWrapper::-webkit-scrollbar-thumb { background: var(--mzo-line); }
+        #lossBrief { width: calc(100% - 32px); max-width: 1200px; box-sizing: border-box; margin: 0 16px 14px; }
+    </style>
 </head>
 
 <body>
@@ -1088,9 +1139,18 @@
     </div>
 
     <div class="page-title-row">
-        <h2>Performance Parameters: Malda Zone</h2>
+        <h2 id="lossTitle">Losses: Malda Zone</h2>
         <span id="headerAsOn" class="header-as-on" hidden></span>
     </div>
+    <section id="lossBrief" aria-label="AT&C rank and CCCs above target" hidden></section>
+    <script>
+        (function () {
+            try {
+                const s = window.MzoScope && window.MzoScope.getScope();
+                if (s && !s.unscoped && s.label) document.getElementById('lossTitle').textContent = 'Losses: ' + s.label;
+            } catch (_) {}
+        })();
+    </script>
     <!-- Removed toggle-filters-button -->
     <div class="filters-container">
         <div class="filters" style="display: flex; flex-direction: column; gap: 12px; max-width: 1200px; margin: 0 auto; padding: 0 20px; box-sizing: border-box;">
@@ -1522,6 +1582,7 @@
                             header: true,
                             complete: function (results) {
                                 rawData = results.data.filter(row => row.CCC && row.YEAR && row.MONTH);
+                                lossRankRows = rawData; // every office, for the rank only
                                 if (window.MzoScope) rawData = window.MzoScope.filterRows(rawData);
                                 if (!document.getElementById('headerAsOn') || document.getElementById('headerAsOn').hidden) {
                                     const first = (results.data || [])[0] || {};
@@ -1580,6 +1641,11 @@
                 ]);
                 populateCCCFilter();
                 if (window.MzoScope) window.MzoScope.lockFilters();
+                // Region logins: the locked region is set in code, so fill its divisions (the cascade runs on change).
+                try {
+                    const sc = window.MzoScope && window.MzoScope.getScope();
+                    if (sc && sc.level === 'region') document.getElementById('regionFilter').dispatchEvent(new Event('change'));
+                } catch (_) {}
                 generateYearCheckboxes();
                 generateParameterCheckboxes();
                 initializeComparisonFilters(); // Initialize comparison dropdowns
@@ -1742,7 +1808,82 @@
             updateChart();
         }
 
+        // ---- Brief strip: AT&C rank + CCCs above their AT&C target (latest month) ----
+        let lossRankRows = null;
+        let lossRankCard = null;
+        const LOSS_KEY = 'CUM. AT&C LOSS';
+        function lossNum(v) { const n = parseFloat(String(v == null ? '' : v).replace(/[,%\s]/g, '')); return isFinite(n) ? n : null; }
+        function lossLatest(rows) {
+            let y = 0, m = 0;
+            rows.forEach((r) => { const ry = parseInt(r.YEAR, 10), rm = parseInt(r.MONTH, 10); if (ry > y || (ry === y && rm > m)) { y = ry; m = rm; } });
+            return { y, m };
+        }
+        function lossBriefCccs() {
+            const reg = document.getElementById('regionFilter').value;
+            const div = document.getElementById('divisionFilter').value;
+            const set = new Set();
+            Object.keys(hierarchyData).forEach((r) => {
+                if (reg && reg !== 'all' && r !== reg) return;
+                Object.keys(hierarchyData[r].cccs).forEach((d) => {
+                    if (div && div !== 'all' && d !== div) return;
+                    hierarchyData[r].cccs[d].forEach((c) => set.add(c));
+                });
+            });
+            return [...set];
+        }
+        function selectLossCcc(ccc) {
+            const regSel = document.getElementById('regionFilter');
+            const divSel = document.getElementById('divisionFilter');
+            const cccSel = document.getElementById('cccFilter');
+            if (!ccc) { cccSel.value = 'all'; cccSel.dispatchEvent(new Event('change')); return; }
+            const reg = Object.keys(hierarchyData).find((r) => (regSel.value === 'all' || r === regSel.value) &&
+                Object.values(hierarchyData[r].cccs).some((list) => list.includes(ccc)));
+            if (!reg) return;
+            if (regSel.value !== reg) { regSel.value = reg; regSel.dispatchEvent(new Event('change')); }
+            const divs = hierarchyData[reg].divisions.filter((d) => (hierarchyData[reg].cccs[d] || []).includes(ccc));
+            const div = divs.includes(divSel.value) ? divSel.value : divs[divs.length - 1];
+            if (divSel.value !== div) { divSel.value = div; divSel.dispatchEvent(new Event('change')); }
+            cccSel.value = ccc;
+            cccSel.dispatchEvent(new Event('change'));
+        }
+        function updateLossBrief() {
+            const host = document.getElementById('lossBrief');
+            if (!host || !window.MzoStanding || !rawData.length) return;
+            if (!lossRankCard && lossRankRows) {
+                try { lossRankCard = window.MzoStanding.rankFor(window.MzoScope, 'atc', { loss: lossRankRows }); } catch (_) {}
+            }
+            const { y, m } = lossLatest(rawData);
+            const latest = new Map();
+            rawData.forEach((r) => {
+                if (parseInt(r.YEAR, 10) === y && parseInt(r.MONTH, 10) === m) latest.set(String(r.CCC).trim().toUpperCase(), lossNum(r[LOSS_KEY]));
+            });
+            const targetOf = (name) => {
+                const key = Object.keys(targetDataMap).find((k) => k.trim().toUpperCase() === name.toUpperCase());
+                return key ? targetDataMap[key][LOSS_KEY] : undefined;
+            };
+            const current = document.getElementById('cccFilter').value;
+            const over = lossBriefCccs().map((c) => ({ c, v: latest.get(c.toUpperCase()), t: targetOf(c) }))
+                .filter((x) => x.v != null && x.t != null && x.v > x.t)
+                .sort((a, b) => (b.v - b.t) - (a.v - a.t));
+            const shown = over.slice(0, 5);
+            const cap = (s) => s.toLowerCase().replace(/(^|[\s.])([a-z])/g, (_, p, ch) => p + ch.toUpperCase());
+            window.MzoStanding.renderBrief(host, {
+                rank: lossRankCard,
+                rankLabel: 'AT&C rank',
+                title: over.length ? 'Above AT&C target (' + over.length + ')' : 'AT&C target',
+                allClear: 'Every CCC here is within its AT&C target',
+                actions: shown.map((x) => ({
+                    label: cap(x.c),
+                    value: x.v.toFixed(1) + '% / ' + x.t.toFixed(1) + '%',
+                    tone: x.v - x.t >= 5 ? 'bad' : 'warn',
+                    active: current === x.c,
+                    onClick: () => selectLossCcc(current === x.c ? '' : x.c)
+                }))
+            });
+        }
+
         function updateChart() {
+            try { updateLossBrief(); } catch (err) { console.warn('[Loss brief]', err); }
             selectedCCC = getSelectedOffice(); // Assign to global variable
             const selectedYears = [...document.querySelectorAll("#yearCheckboxes input:checked")]
                 .map(cb => cb.value)
@@ -1856,7 +1997,7 @@
                             anchor: 'end',
                             formatter: (value) => value ? `${value.toFixed(1)}` : '',
                             color: baseColor,
-                            backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                            backgroundColor: lossLabelBg(),
                             borderRadius: 4,
                             padding: { top: 2, bottom: 2, left: 2, right: 2 },
                             font: {
@@ -1891,7 +2032,7 @@
                                 anchor: 'end',
                                 formatter: () => `Target: ${targetValue.toFixed(1)} (${parameterDisplayMap[metric]})`,
                                 color: baseColor,
-                                backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                                backgroundColor: lossLabelBg(),
                                 borderRadius: 4,
                                 font: { 
                                     size: document.body.classList.contains('chart-max-view') ? 13 : (window.innerWidth <= 768 ? 9 : 10), 
@@ -1973,7 +2114,7 @@
                                 anchor: 'end',
                                 formatter: (value) => value ? `${value.toFixed(1)}` : '',
                                 color: dataLabelColor,
-                                backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                                backgroundColor: lossLabelBg(),
                                 borderRadius: 4,
                                 padding: { top: 2, bottom: 2, left: 2, right: 2 },
                                 font: {
@@ -2009,7 +2150,7 @@
                                 anchor: 'end',
                                 formatter: () => `Target: ${targetValue.toFixed(1)} (${parameterDisplayMap[metric]})`,
                                 color: PARAMETER_COLORS[metric] || '#000000',
-                                backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                                backgroundColor: lossLabelBg(),
                                 borderRadius: 4,
                                 font: { 
                                     size: document.body.classList.contains('chart-max-view') ? 13 : (window.innerWidth <= 768 ? 9 : 10), 
@@ -2068,6 +2209,14 @@
             // Re-render chart to apply dynamic font scaling
             updateChart();
         }
+
+        function lossLabelBg() {
+            return window.MzoTheme && window.MzoTheme.isDark() ? 'rgba(19, 27, 44, 0.85)' : 'rgba(255, 255, 255, 0.8)';
+        }
+        function lossGridColor() {
+            return (window.MzoTheme && window.MzoTheme.token('--mzo-chart-grid')) || 'rgba(0, 0, 0, 0.05)';
+        }
+        if (window.MzoTheme) window.MzoTheme.onChange(() => { try { updateChart(); } catch (_) {} });
 
         function renderChart(labels, datasets) {
             if (chart) chart.destroy();
@@ -2295,13 +2444,13 @@
                     scales: {
                         x: {
                             title: { display: false },
-                            grid: { display: true, color: 'rgba(0, 0, 0, 0.05)' },
+                            grid: { display: true, color: lossGridColor() },
                             ticks: { font: { size: document.body.classList.contains('chart-max-view') ? 13 : (window.innerWidth <= 768 ? 10 : 12) } }
                         },
                         y: {
                             title: { display: false },
                             suggestedMax: 1.03,
-                            grid: { display: true, color: 'rgba(0, 0, 0, 0.05)' },
+                            grid: { display: true, color: lossGridColor() },
                             ticks: { font: { size: document.body.classList.contains('chart-max-view') ? 13 : (window.innerWidth <= 768 ? 10 : 12) } }
                         }
                     }

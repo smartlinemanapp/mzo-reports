@@ -155,6 +155,37 @@ Rules for any upload change:
   open a names modal (Defective Meter is the reference).
 - Font: Inter or Outfit, matching the existing pages. Do not add new fonts.
 - Dark theme is the default look. Light-theme and Puja theme are opt-in.
+- Desktop shell (`index.html`, width >= 1100px): `body.mzo-desk` adds a sidebar
+  (`#deskNav`, built from the home report cards) and opens reports in place
+  beside it, with a shared top bar ("Home › Group › Report"). All its CSS sits in
+  `<style id="mzoDeskStyle">` and is scoped to `body.mzo-desk`; phones and tablets
+  never get it. A new home tile appears in the sidebar automatically. Sidebar groups open as a hover/click flyout, not inline.
+  The desktop home hides the group tiles and shows "How you stand"
+  (`mzo_standing.js`, tested by `scripts/test_standing.js`): seven figures for the
+  login's office, ranked among peers, from saved DataHub data only. Counting
+  rules there must match each report page; rows from other zones' offices are
+  left out. On phones and tablets the same cards show as a swipe row under the
+  loss chart; only desktop downloads datasets that are not saved yet.
+- **One theme for report pages** (UI overhaul, batch 1: `nsc.html`,
+  `disconnection.html`, `loss.html`, `pending_mc.html`; then most report pages).
+  A page opts in with `<html data-mzo-ui>`: `mzo_errors.js` (first script on
+  every page) then loads `/mzo_theme.js`, which links `/mzo_ui.css` after the
+  page CSS. Pages without the attribute are untouched. `mzo_ui.css` already
+  themes Bootstrap 5.3, neutral Tailwind classes and the scope banner; the page
+  adds one fix-up block for its own colours. The script reads localStorage `theme` (dark default) and sets
+  `<html data-mzo-theme>` and Bootstrap's `data-bs-theme`; it follows a toggle
+  made on home while the report is open. Map the page's own colour variables to
+  `--mzo-*` tokens under `html[data-mzo-theme]` instead of writing new colours.
+  Colour means one thing: ok = fine, warn = watch, bad = act now, brand = click.
+  Font is Inter only.
+- **Brief strip** under a report header: `MzoStanding.renderBrief(host, {rank,
+  actions, links})`. Rank comes from `MzoStanding.rankFor(...)` on the page's
+  rows *before* `MzoScope.filterRows`. Actions are the few things to do next
+  (count or value) and must apply the page's own filters when clicked, never
+  change KPI totals. A popup that opens by itself shows at most once a day
+  (localStorage `mzo_<page>_notice_day`); never on every load.
+- Before shipping a migrated page: old vs new KPI and table text must hash the
+  same in both themes, and text must pass WCAG AA contrast.
 
 ## 7. Checks before you report "done"
 
@@ -220,8 +251,8 @@ These are real and not yet fixed. Check before assuming a page is correct.
 3. **Forced update prompt blocks the screen.** With `force_update: true` in
    `version.json` the full-screen prompt is used on purpose. Optional updates
    (`false`) show a slim bottom banner.
-4. **Low contrast** on some KPI cards (dark text on dark card) in
-   Disconnection Tracker.
+4. **Low contrast** on pages not yet moved to `mzo_theme.js`. Fixed on the
+   batch 1 pages (Disconnection was the worst).
 5. **Weekly report header** shows "Invalid Date to Invalid Date".
 6. **No favicon.** `/favicon.ico` is 404; pages without an icon link log it in
    the console. Harmless.

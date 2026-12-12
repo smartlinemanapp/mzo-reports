@@ -497,6 +497,32 @@
             padding: 4px;
             background-color: #f9f9f9;
         }
+        /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page chrome only:
+           map tiles, markers and Leaflet's own controls/popups are not restyled. */
+        html[data-mzo-theme] body { font-family: var(--mzo-font); }
+        html[data-mzo-theme] #loading-screen { background: var(--mzo-bg); color: var(--mzo-text); font-family: var(--mzo-font); }
+        html[data-mzo-theme] #dancing-text-container { color: var(--mzo-text); font-family: var(--mzo-font); }
+        html[data-mzo-theme] #progress-container { background-color: var(--mzo-surface-2); }
+        html[data-mzo-theme] #map-header, html[data-mzo-theme] #map-legend { background: var(--mzo-surface); color: var(--mzo-text); font-family: var(--mzo-font); box-shadow: var(--mzo-shadow); }
+        html[data-mzo-theme] #map-header h1 { color: var(--mzo-text); font-family: var(--mzo-font); }
+        html[data-mzo-theme] #filter-container, html[data-mzo-theme] #search-container, html[data-mzo-theme] #search-results, html[data-mzo-theme] .toggle-icon, html[data-mzo-theme] #custom-compass, html[data-mzo-theme] .modal-content {
+            background: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line); font-family: var(--mzo-font);
+        }
+        html[data-mzo-theme] #filter-container h3, html[data-mzo-theme] .report-summary-table th { background: var(--mzo-surface-2); color: var(--mzo-text); border-color: var(--mzo-line); }
+        html[data-mzo-theme] .filter-category, html[data-mzo-theme] #search-results li, html[data-mzo-theme] .modal-header, html[data-mzo-theme] .report-summary-table th, html[data-mzo-theme] .report-summary-table td,
+        html[data-mzo-theme] #color-by-container, html[data-mzo-theme] #filter-actions { border-color: var(--mzo-line) !important; }
+        html[data-mzo-theme] #search-box { background: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line); }
+        html[data-mzo-theme] #search-box::placeholder, html[data-mzo-theme] .filter-item label .count, html[data-mzo-theme] .filter-item label.disabled { color: var(--mzo-text-2); }
+        html[data-mzo-theme] #search-results li:hover, html[data-mzo-theme] .close-button:hover, html[data-mzo-theme] .close-button:focus { background: var(--mzo-surface-2); color: var(--mzo-text); }
+        html[data-mzo-theme] #filter-summary { background-color: var(--mzo-surface-2) !important; color: var(--mzo-text) !important; }
+        html[data-mzo-theme] .report-icon, html[data-mzo-theme] [style*="color: #007bff"], html[data-mzo-theme] [style*="color: #0056b3"] { color: var(--mzo-brand) !important; }
+        html[data-mzo-theme] #custom-compass svg { fill: var(--mzo-text); }
+        html[data-mzo-theme] #report-modal { background-color: var(--mzo-overlay); }
+        html[data-mzo-theme] .modal-action-btn { background: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line); }
+        html[data-mzo-theme] .close-button { color: var(--mzo-text-2); }
+        html[data-mzo-theme] .material-required-table, html[data-mzo-theme] .material-required-table th { background-color: var(--mzo-warn-soft); color: var(--mzo-text); }
+        html[data-mzo-theme] .material-required-table, html[data-mzo-theme] .material-required-table th, html[data-mzo-theme] .material-required-table td { border-color: var(--mzo-warn); }
+        html[data-mzo-theme] [style*="color: red"] { color: var(--mzo-bad) !important; }
     </style>
 </head>
 <body>

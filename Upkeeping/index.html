@@ -5,9 +5,6 @@
   <script src="/mzo_errors.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Upkeeping Portal - We've Moved</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
@@ -213,6 +210,24 @@
                 font-size: 1rem;
             }
         }
+        /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens. */
+        html[data-mzo-theme] {
+            --primary: var(--mzo-brand-solid);
+            --bg-dark: var(--mzo-bg);
+            --text-main: var(--mzo-text);
+            --text-muted: var(--mzo-text-2);
+            --glass: var(--mzo-surface);
+            --glass-border: var(--mzo-line);
+        }
+        html[data-mzo-theme] body, html[data-mzo-theme] h1 { font-family: var(--mzo-font); }
+        /* Phone: the blurred circles hang off the right edge; clip them so the page does not scroll sideways. */
+        .floating-circles { position: fixed; overflow: hidden; }
+        html[data-mzo-theme] .background { background: var(--mzo-bg); animation: none; }
+        html[data-mzo-theme] .card { box-shadow: var(--mzo-shadow); }
+        html[data-mzo-theme] h1 { background: none; -webkit-text-fill-color: currentColor; color: var(--mzo-text); }
+        html[data-mzo-theme] .cta-button { background: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+        html[data-mzo-theme] .cta-button:hover { background: var(--mzo-brand-solid); box-shadow: var(--mzo-shadow); }
+        html[data-mzo-theme] .admin-link, html[data-mzo-theme] .admin-link:hover { color: var(--mzo-brand); }
     </style>
 </head>
 <body>

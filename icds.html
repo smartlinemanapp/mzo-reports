@@ -7,7 +7,6 @@
   <title>ICDS Connections | MZO</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <script src="mzo_data_hub.js"></script>
   <script src="mzo_scope.js?v=13"></script>
@@ -117,6 +116,37 @@
       .charts, .tables, .office-charts { grid-template-columns: 1fr; }
       .chart-wrap { height: 200px; }
       .wrap { padding: 8px 8px 72px; }
+    }
+    /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens. */
+    html[data-mzo-theme] {
+      --primary: var(--mzo-brand-solid);
+      --bg: var(--mzo-bg);
+      --card: var(--mzo-surface);
+      --text: var(--mzo-text);
+      --muted: var(--mzo-text-2);
+      --line: var(--mzo-line);
+    }
+    html[data-mzo-theme] body { font-family: var(--mzo-font); }
+    html[data-mzo-theme] .header { background: var(--mzo-surface); color: var(--mzo-text); border-bottom: 1px solid var(--mzo-line); box-shadow: var(--mzo-shadow); }
+    html[data-mzo-theme] .as-on { background: var(--mzo-surface-2); color: var(--mzo-text-2); }
+    html[data-mzo-theme] .filter-toggle { color: var(--mzo-text); border-color: var(--mzo-line); }
+    html[data-mzo-theme] .filter-toggle[aria-expanded="true"] { background: var(--mzo-brand-soft); color: var(--mzo-brand); border-color: var(--mzo-brand); }
+    html[data-mzo-theme] .filters select, html[data-mzo-theme] .search-box { background: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line); }
+    html[data-mzo-theme] .search-box input { color: var(--mzo-text); }
+    html[data-mzo-theme] .filters select:disabled, html[data-mzo-theme] .filters select.mzo-filter-locked { background: var(--mzo-surface-2); color: var(--mzo-text); }
+    html[data-mzo-theme] .kpi.total { border-left-color: var(--mzo-text-2); }
+    html[data-mzo-theme] .kpi.active { background: var(--mzo-brand-soft); box-shadow: 0 0 0 2px var(--mzo-brand); }
+    html[data-mzo-theme] th, html[data-mzo-theme] td { border-bottom-color: var(--mzo-line); }
+    html[data-mzo-theme] th { background: var(--mzo-surface-2); color: var(--mzo-text-2); }
+    html[data-mzo-theme] tbody tr:hover { background: var(--mzo-surface-2); }
+    html[data-mzo-theme] .badge.aplus { background: var(--mzo-warn-soft); color: var(--mzo-warn); }
+    html[data-mzo-theme] .badge.a { background: var(--mzo-ok-soft); color: var(--mzo-ok); }
+    html[data-mzo-theme] .error { background: var(--mzo-bad-soft); color: var(--mzo-bad); border-color: var(--mzo-bad); }
+    html[data-mzo-theme] .loading { background: var(--mzo-overlay); color: var(--mzo-text); }
+    /* Phone: let grid panels shrink so wide tables scroll inside their own box. */
+    .panel { min-width: 0; }
+    @media (max-width: 1100px) {
+      html[data-mzo-theme] .filters { background: var(--mzo-surface); color: var(--mzo-text); border: 1px solid var(--mzo-line); }
     }
   </style>
 </head>
@@ -513,6 +543,8 @@
     }
     function paintCharts(rows) {
       if (typeof Chart !== 'function') return;
+      // Chart.js loads late here, so apply the theme's text/grid colours now.
+      if (window.MzoTheme) window.MzoTheme.applyChartDefaults();
       const buckets = byRegion(rows);
       function draw(key, canvasId, labels, datasets, onBar) {
         if (charts[key]) charts[key].destroy();
@@ -677,6 +709,7 @@
       populateFilters();
       applyFilters();
     });
+    if (window.MzoTheme) window.MzoTheme.onChange(() => { if (rawData.length) applyFilters(); });
     loadData();
   </script>
 </body>

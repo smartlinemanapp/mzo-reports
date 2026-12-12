@@ -7,6 +7,75 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Stock Data Visualization</title>
     <link rel="stylesheet" href="style.css?v=20261001d">
+    <style>
+        /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). style.css colours -> --mzo-* tokens.
+           The allotment letter preview stays white: it is the printed letter (PDF capture). */
+        html[data-mzo-theme] body { background: var(--mzo-bg); color: var(--mzo-text); font-family: var(--mzo-font); }
+        html[data-mzo-theme] .container { background: var(--mzo-surface); border: 1px solid var(--mzo-line); box-shadow: var(--mzo-shadow); }
+        html[data-mzo-theme] h1, html[data-mzo-theme] .table-title, html[data-mzo-theme] .kpi-value, html[data-mzo-theme] #modal-title, html[data-mzo-theme] #low-stock-modal-title { color: var(--mzo-text); }
+        html[data-mzo-theme] .kpi-card { background: var(--mzo-surface-2); border-left-color: var(--mzo-brand); box-shadow: var(--mzo-shadow); }
+        html[data-mzo-theme] .kpi-title { color: var(--mzo-brand); }
+        html[data-mzo-theme] .kpi-unit, html[data-mzo-theme] .modal-subtitle { color: var(--mzo-text-2); }
+        html[data-mzo-theme] .tab-nav, html[data-mzo-theme] .category-filter-container { background: var(--mzo-surface-2); border-color: var(--mzo-line); }
+        html[data-mzo-theme] .tab-link, html[data-mzo-theme] .category-checkbox-label { color: var(--mzo-brand); }
+        html[data-mzo-theme] .tab-link:hover { background: var(--mzo-brand-soft); }
+        html[data-mzo-theme] .tab-link.active, html[data-mzo-theme] .download-btn { background: var(--mzo-brand-solid); border-color: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+        html[data-mzo-theme] .category-checkbox-label input[type="checkbox"] { accent-color: var(--mzo-brand-solid); }
+        html[data-mzo-theme] .filters select, html[data-mzo-theme] #search-input { background-color: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line); }
+        html[data-mzo-theme] .filters select:hover, html[data-mzo-theme] .filters select:focus, html[data-mzo-theme] #search-input:focus { border-color: var(--mzo-brand); }
+        html[data-mzo-theme] #search-input::placeholder { color: var(--mzo-text-2); }
+        html[data-mzo-theme] .alert-btn { background: var(--mzo-bad-soft); color: var(--mzo-bad); border-color: var(--mzo-bad); }
+        html[data-mzo-theme] .loader span { background-color: var(--mzo-brand); }
+        html[data-mzo-theme] .table-container { border-color: var(--mzo-line); }
+        html[data-mzo-theme] #data-table thead, html[data-mzo-theme] #data-table th, html[data-mzo-theme] #data-table th:hover { background: var(--mzo-surface-2); color: var(--mzo-text); }
+        html[data-mzo-theme] #data-table td { color: var(--mzo-text); border-color: var(--mzo-line); }
+        html[data-mzo-theme] #data-table tbody tr { border-color: var(--mzo-line); }
+        html[data-mzo-theme] #data-table tbody tr:hover { background-color: var(--mzo-surface-2); }
+        html[data-mzo-theme] #data-table tbody tr.total-row, html[data-mzo-theme] .store-subtotal-row { background-color: var(--mzo-brand-soft) !important; }
+        html[data-mzo-theme] #data-table tbody tr.total-row td { color: var(--mzo-text); }
+        html[data-mzo-theme] tr.zonal-row { background-color: var(--mzo-brand-soft) !important; }
+        html[data-mzo-theme] tr.zonal-row td { color: var(--mzo-brand) !important; }
+        html[data-mzo-theme] #data-table .no-data-message { color: var(--mzo-bad); }
+        html[data-mzo-theme] .highlight { background-color: var(--mzo-warn-soft); color: var(--mzo-warn); }
+        html[data-mzo-theme] .modal { background-color: var(--mzo-overlay); }
+        html[data-mzo-theme] .modal-content { background-color: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line); }
+        html[data-mzo-theme] .modal-close, html[data-mzo-theme] .modal-close-low-stock { color: var(--mzo-text-2); }
+        html[data-mzo-theme] .low-stock-store-card { background: var(--mzo-bad-soft); border-color: var(--mzo-line); }
+        html[data-mzo-theme] .low-stock-store-title { color: var(--mzo-bad); }
+        html[data-mzo-theme] #low-stock-content p[style] { background: var(--mzo-ok-soft) !important; color: var(--mzo-ok) !important; }
+        html[data-mzo-theme] #modal-table th { background: var(--mzo-surface-2); color: var(--mzo-text); }
+        html[data-mzo-theme] #modal-table td { color: var(--mzo-text); border-color: var(--mzo-line); }
+        /* Allotment panels: surfaces and text only (letter preview unchanged). */
+        html[data-mzo-theme] #allotment-overlay, html[data-mzo-theme] #allot-view-overlay, html[data-mzo-theme] .allot-alert-overlay { background: var(--mzo-overlay); }
+        html[data-mzo-theme] .allot-panel, html[data-mzo-theme] .allot-alert-card, html[data-mzo-theme] .allot-view-sum-block { background: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line); }
+        html[data-mzo-theme] .allot-panel-footer, html[data-mzo-theme] .allot-view-kpi, html[data-mzo-theme] .allot-view-loadbar, html[data-mzo-theme] .allot-lines-table th,
+        html[data-mzo-theme] .allot-view-table th, html[data-mzo-theme] .allot-view-sum-head, html[data-mzo-theme] .allot-view-sum-block .allot-view-table th { background: var(--mzo-surface-2); border-color: var(--mzo-line); color: var(--mzo-text-2); }
+        html[data-mzo-theme] .allot-label, html[data-mzo-theme] .allot-mat-selected, html[data-mzo-theme] .allot-stock-val, html[data-mzo-theme] .allot-lines-table td,
+        html[data-mzo-theme] .allot-mat-cell .name, html[data-mzo-theme] .allot-view-kpi-val, html[data-mzo-theme] .allot-view-loadtag, html[data-mzo-theme] .allot-view-loadtag strong,
+        html[data-mzo-theme] .allot-view-sum-title, html[data-mzo-theme] .allot-alert-card p, html[data-mzo-theme] .allot-cancel-confirm-list, html[data-mzo-theme] .allot-cancel-confirm-no { color: var(--mzo-text) !important; }
+        html[data-mzo-theme] .allot-stock-store, html[data-mzo-theme] .allot-view-kpi-lbl, html[data-mzo-theme] .allot-view-loadtag .allot-view-load-muted, html[data-mzo-theme] .allot-view-remark,
+        html[data-mzo-theme] .allot-view-sum-meta, html[data-mzo-theme] .allot-view-empty, html[data-mzo-theme] .allot-search-item span, html[data-mzo-theme] .allot-empty-row td,
+        html[data-mzo-theme] .allot-view-group td span, html[data-mzo-theme] .allot-cancel-confirm-by { color: var(--mzo-text-2) !important; }
+        html[data-mzo-theme] .allot-mat-selected .code, html[data-mzo-theme] .allot-mat-cell .code, html[data-mzo-theme] .allot-add-row-btn { color: var(--mzo-brand); }
+        html[data-mzo-theme] .allot-field select, html[data-mzo-theme] .allot-pro-table input[type="number"], html[data-mzo-theme] .allot-lines-table input[type="text"], html[data-mzo-theme] #allot-global-remarks,
+        html[data-mzo-theme] .allot-view-filters select, html[data-mzo-theme] .allot-view-filters input, html[data-mzo-theme] .allot-row-search-results, html[data-mzo-theme] .allot-search-results,
+        html[data-mzo-theme] .allot-search-item, html[data-mzo-theme] .allot-add-row-btn, html[data-mzo-theme] .allot-btn-secondary, html[data-mzo-theme] .allot-view-tab {
+            background: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line);
+        }
+        html[data-mzo-theme] .allot-search-item:hover, html[data-mzo-theme] .allot-add-row-btn:hover, html[data-mzo-theme] .allot-view-table tbody tr.allot-view-row:hover,
+        html[data-mzo-theme] .allot-view-table tr.is-selected { background: var(--mzo-brand-soft); }
+        html[data-mzo-theme] .allot-view-tab.active { background: var(--mzo-brand-solid); border-color: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+        html[data-mzo-theme] .allot-lines-wrap { border-color: var(--mzo-line); }
+        html[data-mzo-theme] .allot-view-group td { background: var(--mzo-surface-2); color: var(--mzo-text); }
+        html[data-mzo-theme] .allot-view-table tr.is-cancelled, html[data-mzo-theme] .allot-view-table tr.is-cancelled.is-selected { background: var(--mzo-surface-2); color: var(--mzo-text-2); }
+        html[data-mzo-theme] .allot-division-list label { background: var(--mzo-surface-2); border-color: var(--mzo-line); color: var(--mzo-text); }
+        html[data-mzo-theme] .allot-division-list label:has(input:checked) { background: var(--mzo-brand-soft); border-color: var(--mzo-brand); }
+        html[data-mzo-theme] .allot-status.error, html[data-mzo-theme] .allot-btn-danger, html[data-mzo-theme] .allot-cancelled-badge, html[data-mzo-theme] .allot-qty-input.over-zone { background: var(--mzo-bad-soft); color: var(--mzo-bad); border-color: var(--mzo-bad); }
+        html[data-mzo-theme] .allot-alert-card h3, html[data-mzo-theme] .allot-cancel-confirm-card h3, html[data-mzo-theme] .allot-remove-btn { color: var(--mzo-bad); }
+        html[data-mzo-theme] .allot-status.ok { background: var(--mzo-ok-soft); color: var(--mzo-ok); border-color: var(--mzo-ok); }
+        html[data-mzo-theme] .allot-status.info { background: var(--mzo-info-soft); color: var(--mzo-info); border-color: var(--mzo-info); }
+        html[data-mzo-theme] .allot-status.warn, html[data-mzo-theme] .allot-zone-chip { background: var(--mzo-warn-soft); color: var(--mzo-warn); border-color: var(--mzo-warn); }
+    </style>
 </head>
 
 <body>

@@ -711,6 +711,44 @@ table.dataTable.dtr-inline.collapsed>tbody>tr.parent>th.dtr-control:before {
   border-color: var(--border) var(--border) var(--bg-input);
   font-weight: 600;
 }
+/* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page variables -> --mzo-* tokens. */
+html[data-mzo-theme] {
+  --bg-dark: var(--mzo-bg);
+  --bg-card: var(--mzo-surface);
+  --bg-input: var(--mzo-surface-2);
+  --text-primary: var(--mzo-text);
+  --text-secondary: var(--mzo-text-2);
+  --accent: var(--mzo-brand-solid);
+  --accent-2: var(--mzo-brand-solid);
+  --success: var(--mzo-ok);
+  --error: var(--mzo-bad);
+  --warning: var(--mzo-warn);
+  --border: var(--mzo-line);
+  --shadow: var(--mzo-shadow);
+}
+html[data-mzo-theme] body { background: var(--mzo-bg); font-family: var(--mzo-font); }
+html[data-mzo-theme] .main-card, html[data-mzo-theme] .modal-content { background: var(--mzo-surface); backdrop-filter: none; }
+html[data-mzo-theme] .search-input, html[data-mzo-theme] .form-control, html[data-mzo-theme] .form-select { background: var(--mzo-surface); }
+html[data-mzo-theme] .search-results-compact, html[data-mzo-theme] .form-section, html[data-mzo-theme] .kpi-card, html[data-mzo-theme] .load-input {
+  background: var(--mzo-surface-2); border: 1px solid var(--mzo-line); box-shadow: none;
+}
+html[data-mzo-theme] .load-input.red { border-left: 3px solid #ef4444; }
+html[data-mzo-theme] .load-input.yellow { border-left: 3px solid #eab308; }
+html[data-mzo-theme] .load-input.blue { border-left: 3px solid #3b82f6; }
+html[data-mzo-theme] .load-input.green { border-left: 3px solid #10b981; }
+html[data-mzo-theme] .btn-primary { background: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+html[data-mzo-theme] .btn-success { background: #047857; color: #fff; }
+html[data-mzo-theme] .btn-secondary { background: var(--mzo-surface-2); color: var(--mzo-text); border-color: var(--mzo-line); }
+html[data-mzo-theme] .error-msg { background: var(--mzo-bad-soft); border-color: var(--mzo-bad); }
+html[data-mzo-theme] .success-msg { background: var(--mzo-ok-soft); border-color: var(--mzo-ok); }
+html[data-mzo-theme] .modal, html[data-mzo-theme] .loading-overlay { background-color: var(--mzo-overlay); }
+html[data-mzo-theme] .loading-overlay { color: var(--mzo-text); }
+html[data-mzo-theme] .loading-overlay .loading-spinner { border-color: var(--mzo-line); border-top-color: var(--mzo-brand); }
+html[data-mzo-theme] .nav-tabs .nav-link.active, html[data-mzo-theme] .page-link:hover { color: var(--mzo-brand); }
+html[data-mzo-theme] .page-item.active .page-link { color: var(--mzo-on-brand); }
+html[data-mzo-theme] #allDataTable { --bs-table-color: var(--mzo-text-2); }
+html[data-mzo-theme] #allDataTable tbody tr:hover { background-color: var(--mzo-brand-soft); }
+html[data-mzo-theme] .blink-red { color: var(--mzo-bad); }
 </style>
 </head>
 <body>

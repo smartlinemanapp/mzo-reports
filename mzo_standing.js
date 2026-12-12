@@ -1,0 +1,386 @@
+/**
+ * mzo_standing.js: "How you stand" figures for the desktop home.
+ * Pure functions: rows in, cards out. Counting follows each report page:
+ *   Pending NSC   = unique APPL_NO (nsc.html normalizeNscRows)
+ *   Pending MC    = rows (pending_mc.html)
+ *   AT&C / Coll.  = latest month CUM. AT&C LOSS / COLL. EFF. (performance_index.html findLoss)
+ *   Advance       = sum Net Balance Value by cost centre unit (capex_all.html)
+ *   Defective     = sum of `total` (consumer/defective_meter.html)
+ *   Load Ext.     = rows (pending_load_extension.html)
+ * Ranking: raw values, ties share a rank (1, 1, 3). Peers: CCC -> CCCs of its
+ * division, division -> all divisions, region -> all regions, zone -> totals.
+ */
+(function (global) {
+  'use strict';
+
+  var CARDS = [
+    { key: 'nsc', label: 'Pending NSC', better: 'low', kind: 'count', page: 'nsc.html', title: 'Pending NSC' },
+    { key: 'mc', label: 'Pending Master Card', better: 'low', kind: 'count', page: 'pending_mc.html', title: 'Pending Master Card' },
+    { key: 'atc', label: 'AT&C Loss', better: 'low', kind: 'pct', page: 'loss.html', title: 'Losses' },
+    { key: 'coll', label: 'Collection efficiency', better: 'high', kind: 'pct', page: 'loss.html', title: 'Losses' },
+    { key: 'capex', label: 'Advance to Vendor', better: 'low', kind: 'money', page: 'capex_all.html', title: 'Capex Summary' },
+    { key: 'defective', label: 'Defective meters', better: 'low', kind: 'count', page: 'consumer/defective_meter.html', title: 'Defective Meter' },
+    { key: 'loadext', label: 'Pending Load Extension', better: 'low', kind: 'count', page: 'pending_load_extension.html', title: 'Pending Load Extension' }
+  ];
+
+  function str(v) { return v == null ? '' : String(v).trim(); }
+  function num(v) {
+    var n = parseFloat(str(v).replace(/[,%₹\s]/g, ''));
+    return isFinite(n) ? n : null;
+  }
+  function pick(row, keys) {
+    for (var i = 0; i < keys.length; i++) {
+      var v = str(row && row[keys[i]]);
+      if (v) return v;
+    }
+    return '';
+  }
+
+  // ---------- office tree ----------
+  function tree(scopeApi) {
+    var H = (scopeApi && scopeApi.HIERARCHY) || {};
+    var regions = Object.keys(H);
+    var divisions = [];
+    var divRegion = {};
+    var cccsByDiv = {};
+    regions.forEach(function (r) {
+      Object.keys(H[r].divisions).forEach(function (d) {
+        divisions.push(d);
+        divRegion[d] = r;
+        cccsByDiv[d] = H[r].divisions[d].cccs.slice();
+      });
+    });
+    return { regions: regions, divisions: divisions, divRegion: divRegion, cccsByDiv: cccsByDiv };
+  }
+
+  function resolveCcc(scopeApi, row, codeKeys, nameKeys) {
+    var code = pick(row, codeKeys);
+    var name = pick(row, nameKeys);
+    var p = null;
+    if (code && scopeApi.parentOfCcc) p = scopeApi.parentOfCcc(code);
+    if (!p && name && scopeApi.parentOfCcc) p = scopeApi.parentOfCcc(name);
+    if (!p && code) p = officeOfCode(scopeApi, code);
+    return p;
+  }
+
+  // Office codes that are not a CCC (e.g. 6610000 region office, 6611400 division
+  // office) still belong to a division or region by prefix. Other zones' codes
+  // (e.g. 34xxxxx) return null and are left out of every figure.
+  function officeOfCode(scopeApi, raw) {
+    var code = String(raw).trim().replace(/\.0+$/, '');
+    if (!/^66[1-9]\d{4}$/.test(code)) return null;
+    var H = scopeApi.HIERARCHY || {};
+    var regions = Object.keys(H);
+    for (var r = 0; r < regions.length; r++) {
+      var divs = H[regions[r]].divisions;
+      var names = Object.keys(divs);
+      for (var d = 0; d < names.length; d++) {
+        var pre = String(divs[names[d]].prefix || '');
+        if (pre && code.slice(0, 4) === pre) return { region: regions[r], division: names[d], ccc: '' };
+      }
+      for (var d2 = 0; d2 < names.length; d2++) {
+        var pre2 = String(divs[names[d2]].prefix || '');
+        if (pre2 && code.slice(0, 3) === pre2.slice(0, 3)) return { region: regions[r], division: '', ccc: '' };
+      }
+    }
+    return null;
+  }
+
+  // Sum a per-row amount into ccc / division / region / zone buckets.
+  // Zone = rows that belong to a Malda Zone office.
+  function tally(scopeApi, rows, opts) {
+    var out = { ccc: {}, division: {}, region: {}, zone: 0 };
+    (rows || []).forEach(function (row) {
+      var amount = opts.amount ? opts.amount(row) : 1;
+      if (!amount) return;
+      var p = resolveCcc(scopeApi, row, opts.codeKeys || [], opts.nameKeys || []);
+      if (!p || !p.region) return;
+      out.zone += amount;
+      if (p.ccc) out.ccc[p.ccc] = (out.ccc[p.ccc] || 0) + amount;
+      if (p.division) out.division[p.division] = (out.division[p.division] || 0) + amount;
+      out.region[p.region] = (out.region[p.region] || 0) + amount;
+    });
+    return out;
+  }
+
+  // ---------- per-source figures ----------
+  function nscFigures(scopeApi, rows) {
+    var seen = Object.create(null);
+    var unique = (rows || []).filter(function (r) {
+      var a = str(r && r.APPL_NO).toLowerCase();
+      if (!a || seen[a]) return false;
+      seen[a] = true;
+      return true;
+    });
+    return tally(scopeApi, unique, {
+      codeKeys: ['CCC_CODE', 'CCC CODE'],
+      nameKeys: ['SUPP_OFF', 'CCC']
+    });
+  }
+
+  function mcFigures(scopeApi, rows) {
+    return tally(scopeApi, rows, {
+      codeKeys: ['SUBSTR(A.SUPP_OFF,-7,7)', 'CCC_CODE'],
+      nameKeys: ['CCC', 'SUPP_OFF']
+    });
+  }
+
+  function loadExtFigures(scopeApi, rows) {
+    return tally(scopeApi, rows, { codeKeys: ['CCC CODE', 'CCC_CODE', 'CCC Code', 'ccc_code'], nameKeys: [] });
+  }
+
+  function defectiveFigures(scopeApi, rows) {
+    return tally(scopeApi, rows, {
+      codeKeys: ['CCC_CODE'],
+      nameKeys: [],
+      amount: function (r) { return num(r.total) || 0; }
+    });
+  }
+
+  function capexFigures(scopeApi, rows, costcenter) {
+    var T = tree(scopeApi);
+    var unitOf = {};
+    (costcenter || []).forEach(function (e) {
+      if (e && e['Cost Cen_Code']) unitOf[str(e['Cost Cen_Code'])] = { unit: str(e['Unit Name']), division: str(e['Division Name']) };
+    });
+    var out = { ccc: {}, division: {}, region: {}, zone: 0 };
+    (rows || []).forEach(function (r) {
+      var v = num(r['Net Balance Value']);
+      if (!v) return;
+      var u = unitOf[str(r['Cost Centre'])];
+      if (!u) return;
+      var div = scopeApi.divisionNameOf ? scopeApi.divisionNameOf(u.division) : '';
+      if (div && T.divRegion[div]) {
+        out.zone += v;
+        out.division[div] = (out.division[div] || 0) + v;
+        var reg = T.divRegion[div];
+        out.region[reg] = (out.region[reg] || 0) + v;
+      }
+      var m = u.unit.match(/^(.*?)\s+CCC$/i);
+      if (m) {
+        var p = scopeApi.parentOfCcc ? scopeApi.parentOfCcc(m[1]) : null;
+        if (p) out.ccc[p.ccc] = (out.ccc[p.ccc] || 0) + v;
+      }
+    });
+    return out;
+  }
+
+  // Loss sheet: one row per CCC plus "<Div> Div Total", "<Region> Region", zone rows.
+  var CCC_LOSS_ALIASES = {
+    gazole: ['gazole', 'gazol'], manikchak: ['mathurapur', 'manikchak'],
+    baishnabnagar: ['baisnabnagar', 'baishnabnagar'], mokdumpur: ['mokdampur', 'mokdumpur'],
+    harishchandrapur: ['h.c. pur', 'hc pur', 'harishchandrapur', 'h.c.pur'], bamongola: ['bamangola', 'bamongola'],
+    kaliyaganj: ['kaliaganj', 'kaliyaganj'], karandighi: ['karandeghi', 'karandighi'],
+    goalpokher: ['goalpokhar', 'goalpokher'], kumarganj: ['kumargunj', 'kumarganj'], kusmandi: ['kushmundi', 'kusmandi']
+  };
+  var REGION_LOSS = {
+    Malda: [/^malda\s+region$/i, /^malda$/i],
+    Raiganj: [/^u\/dinajpur\s+region$/i, /^uttar\s+dinajpur/i],
+    Balurghat: [/^d\/dinajpur\s+region$/i, /^dakshin\s+dinajpur/i]
+  };
+  function squash(s) { return s.toLowerCase().replace(/[^a-z0-9]/g, ''); }
+
+  function lossFigures(scopeApi, rows, field) {
+    var T = tree(scopeApi);
+    var latestY = 0, latestM = 0, updated = '';
+    (rows || []).forEach(function (r) {
+      var y = parseInt(r.YEAR, 10), m = parseInt(r.MONTH, 10);
+      if (isNaN(y) || isNaN(m)) return;
+      if (y > latestY || (y === latestY && m > latestM)) { latestY = y; latestM = m; updated = str(r['Update On'] || r['UPDATE ON']); }
+    });
+    var latest = (rows || []).filter(function (r) { return parseInt(r.YEAR, 10) === latestY && parseInt(r.MONTH, 10) === latestM; });
+    latest.forEach(function (r) { if (!updated) updated = str(r['Update On'] || r['UPDATE ON']); });
+    function val(r) { return r ? num(r[field]) : null; }
+    var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var out = { ccc: {}, division: {}, region: {}, zone: null, asOn: updated || (latestM ? (MONTHS[latestM - 1] + ' ' + latestY) : '') };
+    var cccRows = latest.filter(function (r) { return !/div\s+total/i.test(r.CCC) && !/region|zone/i.test(r.CCC); });
+    T.divisions.forEach(function (d) {
+      T.cccsByDiv[d].forEach(function (c) {
+        var aliases = CCC_LOSS_ALIASES[c.toLowerCase()] || [c.toLowerCase()];
+        var row = cccRows.find(function (r) {
+          var n = str(r.CCC).toLowerCase();
+          return aliases.some(function (a) { return n === a || squash(n) === squash(a); });
+        });
+        var v = val(row);
+        if (v != null) out.ccc[c] = v;
+      });
+      var dre = new RegExp('^' + d.toLowerCase().replace('gazole', 'gazole?') + '\\s+div', 'i');
+      var drow = latest.find(function (r) { return dre.test(str(r.CCC)); });
+      if (drow) out.division[d] = val(drow);
+    });
+    T.regions.forEach(function (rg) {
+      var pats = REGION_LOSS[rg] || [new RegExp('^' + rg + '\\s+region$', 'i')];
+      var rrow = latest.find(function (r) { return pats.some(function (p) { return p.test(str(r.CCC)); }); });
+      if (rrow) out.region[rg] = val(rrow);
+    });
+    var zrow = latest.find(function (r) { return /zone/i.test(str(r.CCC)); });
+    out.zone = val(zrow);
+    return out;
+  }
+
+  // ---------- ranking ----------
+  function rankOf(value, peerValues, better) {
+    var vals = peerValues.filter(function (v) { return v != null; });
+    if (value == null || !vals.length) return null;
+    var ahead = vals.filter(function (v) { return better === 'high' ? v > value : v < value; }).length;
+    return { rank: ahead + 1, of: vals.length };
+  }
+
+  function tone(r) {
+    if (!r || r.of < 3) return 'neutral';
+    var f = (r.rank - 1) / (r.of - 1);
+    return f <= 1 / 3 ? 'good' : (f >= 2 / 3 ? 'bad' : 'mid');
+  }
+
+  function ordinal(n) {
+    var s = ['th', 'st', 'nd', 'rd'], v = n % 100;
+    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  }
+
+  function fmt(value, kind) {
+    if (value == null) return '—';
+    if (kind === 'pct') return value.toFixed(2) + '%';
+    if (kind === 'money') {
+      if (value >= 1e7) return '₹' + (value / 1e7).toFixed(2) + ' Cr';
+      if (value >= 1e5) return '₹' + (value / 1e5).toFixed(1) + ' L';
+      return '₹' + Math.round(value).toLocaleString('en-IN');
+    }
+    return Math.round(value).toLocaleString('en-IN');
+  }
+
+  // Unit the login sees: { level, name } or { level:'zone' }.
+  function unitOfScope(scope) {
+    if (!scope || scope.unscoped || scope.level === 'zone') return { level: 'zone', name: '' };
+    var first = function (set) { return set && set.size ? Array.from(set)[0] : ''; };
+    var lvl = scope.level;
+    var name = lvl === 'ccc' ? first(scope.cccs) : (lvl === 'division' ? first(scope.divisions) : first(scope.regions));
+    var multi = (lvl === 'ccc' ? scope.cccs : (lvl === 'division' ? scope.divisions : scope.regions));
+    return { level: lvl, name: name, multiple: !!(multi && multi.size > 1) };
+  }
+
+  /**
+   * sources: { nsc, mc, loss, capex, costcenter, defective, loadext } (arrays or null)
+   * asOn:    { nsc: '...', ... } optional date strings per card
+   */
+  function compute(scopeApi, scope, sources, asOn) {
+    var T = tree(scopeApi);
+    var unit = unitOfScope(scope);
+    var figs = {};
+    if (sources.nsc) figs.nsc = nscFigures(scopeApi, sources.nsc);
+    if (sources.mc) figs.mc = mcFigures(scopeApi, sources.mc);
+    if (sources.loss) { figs.atc = lossFigures(scopeApi, sources.loss, 'CUM. AT&C LOSS'); figs.coll = lossFigures(scopeApi, sources.loss, 'COLL. EFF.'); }
+    if (sources.capex && sources.costcenter) figs.capex = capexFigures(scopeApi, sources.capex, sources.costcenter);
+    if (sources.defective) figs.defective = defectiveFigures(scopeApi, sources.defective);
+    if (sources.loadext) figs.loadext = loadExtFigures(scopeApi, sources.loadext);
+
+    var isRate = function (c) { return c.kind === 'pct'; };
+    return CARDS.map(function (c) {
+      var f = figs[c.key];
+      var card = { key: c.key, label: c.label, page: c.page, title: c.title, better: c.better, asOn: (asOn && asOn[c.key]) || (f && f.asOn) || '' };
+      if (!f) { card.missing = true; card.display = '—'; return card; }
+      // Counts: an office with no rows has 0 pending. Rates: no row means unknown.
+      var get = function (level, name) {
+        var v = f[level][name];
+        return v == null ? (isRate(c) ? null : 0) : v;
+      };
+      var value, peers = [], peerNames = [];
+      if (unit.level === 'zone') {
+        value = f.zone;
+        peerNames = T.divisions;
+        peers = peerNames.map(function (d) { return get('division', d); });
+        var known = peerNames.map(function (d, i) { return { d: d, v: peers[i] }; }).filter(function (x) { return x.v != null; });
+        known.sort(function (a, b) { return c.better === 'high' ? b.v - a.v : a.v - b.v; });
+        if (known.length > 1) { card.best = known[0].d; card.worst = known[known.length - 1].d; }
+      } else {
+        value = get(unit.level, unit.name);
+        if (unit.level === 'ccc') {
+          var p = scopeApi.parentOfCcc ? scopeApi.parentOfCcc(unit.name) : null;
+          peerNames = p ? T.cccsByDiv[p.division] : [];
+          card.peerGroup = p ? p.division + ' division' : '';
+        } else if (unit.level === 'division') {
+          peerNames = T.divisions; card.peerGroup = 'divisions';
+        } else {
+          peerNames = T.regions; card.peerGroup = 'regions';
+        }
+        peers = peerNames.map(function (n) { return get(unit.level, n); });
+        if (!unit.multiple) {
+          var r = rankOf(value, peers, c.better);
+          if (r) { card.rank = r.rank; card.of = r.of; card.rankText = ordinal(r.rank) + ' of ' + r.of; card.tone = tone(r); }
+        }
+      }
+      card.value = value;
+      card.display = fmt(value, c.kind);
+      if (value == null) card.missing = true;
+      return card;
+    });
+  }
+
+  /**
+   * Brief strip for a report page (browser only). host: element.
+   * opts.rank: a card from compute() (rankText/tone/peerGroup or best/worst).
+   * opts.actions: [{ label, count | value, tone:'bad'|'warn'|'ok', active, onClick }]
+   *   value (text) is shown instead of count. Actions with count 0 and no value
+   *   are dropped; if none remain, opts.allClear is shown.
+   * opts.title: heading before the actions (default "Needs action").
+   * opts.links: [{ label, icon, onClick }] quiet buttons at the end.
+   */
+  function renderBrief(host, opts) {
+    if (!host || typeof document === 'undefined') return;
+    opts = opts || {};
+    var mk = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    host.textContent = '';
+    host.classList.add('mzo-brief');
+    var r = opts.rank;
+    if (r && !r.missing && (r.rankText || r.best)) {
+      var rk = mk('div', 'mzo-brief-rank' + (r.tone ? ' tone-' + r.tone : ''));
+      if (r.rankText) {
+        rk.appendChild(mk('span', null, opts.rankLabel || 'Rank'));
+        rk.appendChild(mk('b', null, r.rankText));
+        if (r.peerGroup) rk.appendChild(mk('span', null, 'in ' + r.peerGroup));
+      } else {
+        rk.appendChild(mk('span', null, 'Best'));
+        rk.appendChild(mk('b', null, r.best));
+        rk.appendChild(mk('span', null, '· Worst'));
+        rk.appendChild(mk('b', null, r.worst));
+      }
+      host.appendChild(rk);
+    }
+    var acts = (opts.actions || []).filter(function (a) { return a && (a.value != null || a.count > 0); });
+    host.appendChild(mk('span', 'mzo-brief-title', opts.title || 'Needs action'));
+    var box = mk('div', 'mzo-brief-acts');
+    if (!acts.length) box.appendChild(mk('span', 'mzo-brief-none', opts.allClear || 'Nothing overdue'));
+    acts.forEach(function (a) {
+      var b = mk('button', 'mzo-act mzo-act--' + (a.tone || 'warn') + (a.active ? ' is-active' : ''));
+      b.type = 'button';
+      b.setAttribute('aria-pressed', a.active ? 'true' : 'false');
+      b.title = a.active ? 'Showing these. Click to clear.' : 'Show these';
+      b.appendChild(mk('span', null, a.label));
+      b.appendChild(mk('b', null, a.value != null ? String(a.value) : Math.round(a.count).toLocaleString('en-IN')));
+      if (a.onClick) b.addEventListener('click', a.onClick);
+      box.appendChild(b);
+    });
+    (opts.links || []).forEach(function (l) {
+      var b = mk('button', 'mzo-act mzo-act--quiet');
+      b.type = 'button';
+      if (l.icon) { var i = mk('i', l.icon); i.setAttribute('aria-hidden', 'true'); b.appendChild(i); }
+      b.appendChild(mk('span', null, l.label));
+      if (l.onClick) b.addEventListener('click', l.onClick);
+      box.appendChild(b);
+    });
+    host.appendChild(box);
+    host.hidden = false;
+  }
+
+  /** Rank card for one measure, from the page's own unfiltered rows. */
+  function rankFor(scopeApi, key, sources) {
+    if (!scopeApi || !scopeApi.getScope) return null;
+    var cards = compute(scopeApi, scopeApi.getScope(), sources, {});
+    for (var i = 0; i < cards.length; i++) if (cards[i].key === key) return cards[i];
+    return null;
+  }
+
+  var api = { CARDS: CARDS, renderBrief: renderBrief, rankFor: rankFor, compute: compute, rankOf: rankOf, tone: tone, ordinal: ordinal, fmt: fmt, unitOfScope: unitOfScope,
+    _internals: { nscFigures: nscFigures, mcFigures: mcFigures, lossFigures: lossFigures, capexFigures: capexFigures, defectiveFigures: defectiveFigures, loadExtFigures: loadExtFigures } };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else global.MzoStanding = api;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -693,6 +693,42 @@
   border-radius: 0 0 6px 6px;
 }
 
+/* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens.
+   The top-3 month/year boxes keep their strong gradient with white text. */
+html[data-mzo-theme] body { background: var(--mzo-bg); color: var(--mzo-text); font-family: var(--mzo-font); }
+html[data-mzo-theme] .title { color: var(--mzo-text); text-shadow: none; }
+html[data-mzo-theme] .subtitle, html[data-mzo-theme] #dateRange { color: var(--mzo-text-2) !important; }
+html[data-mzo-theme] #calendarSummary h2 { color: var(--mzo-text) !important; }
+html[data-mzo-theme] .tab, html[data-mzo-theme] .stat-card, html[data-mzo-theme] .modal, html[data-mzo-theme] .debug, html[data-mzo-theme] .search-result, html[data-mzo-theme] .accordion-panel, html[data-mzo-theme] #analysisBox,
+html[data-mzo-theme] #universalSearch, html[data-mzo-theme] #timelineView { background: var(--mzo-surface) !important; color: var(--mzo-text); border: 1px solid var(--mzo-line); box-shadow: var(--mzo-shadow) !important; backdrop-filter: none; }
+html[data-mzo-theme] #universalSearch::placeholder { color: var(--mzo-text-2); }
+html[data-mzo-theme] .tab { color: var(--mzo-text); }
+html[data-mzo-theme] .tab.active { background: var(--mzo-brand-solid) !important; border-color: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+html[data-mzo-theme] .stat-number { background: none; -webkit-text-fill-color: currentColor; color: var(--mzo-text); }
+html[data-mzo-theme] .stat-card::before, html[data-mzo-theme] .modal-tab.active::after { background: var(--mzo-brand); }
+html[data-mzo-theme] .stat-label, html[data-mzo-theme] .modal-tab, html[data-mzo-theme] .empty-state { color: var(--mzo-text-2); }
+html[data-mzo-theme] .click-hint { color: var(--mzo-text-2); }
+html[data-mzo-theme] .modal-overlay, html[data-mzo-theme] #analyticsBackdrop { background: var(--mzo-overlay) !important; }
+html[data-mzo-theme] .modal-header { background: var(--mzo-surface-2); color: var(--mzo-text); border-bottom: 1px solid var(--mzo-line); }
+html[data-mzo-theme] .modal-close { background: var(--mzo-surface); color: var(--mzo-text); }
+html[data-mzo-theme] .modal-tabs { background: var(--mzo-surface-2); border-bottom-color: var(--mzo-line); }
+html[data-mzo-theme] .modal-tab.active { background: var(--mzo-surface); color: var(--mzo-brand); }
+html[data-mzo-theme] .breakdown-item { background: var(--mzo-surface-2); border-left-color: var(--mzo-brand); }
+html[data-mzo-theme] .breakdown-item:hover, html[data-mzo-theme] .search-result:hover { background: var(--mzo-brand-soft) !important; }
+html[data-mzo-theme] .breakdown-name, html[data-mzo-theme] .search-result strong { color: var(--mzo-text); }
+html[data-mzo-theme] .breakdown-count, html[data-mzo-theme] .accordion-button, html[data-mzo-theme] button[onclick="toggleAnalytics()"] { background: var(--mzo-brand-solid) !important; color: var(--mzo-on-brand) !important; }
+html[data-mzo-theme] .accordion-panel { border-left: 4px solid var(--mzo-brand); }
+html[data-mzo-theme] #calendarGrid > div:not([style*="gradient"]) { background: var(--mzo-surface) !important; color: var(--mzo-text) !important; border: 1px solid var(--mzo-line); box-shadow: var(--mzo-shadow) !important; }
+html[data-mzo-theme] span[style*="background: #fff3cd"] { background: var(--mzo-warn-soft) !important; color: var(--mzo-warn) !important; }
+html[data-mzo-theme] span[style*="color: red"] { color: var(--mzo-bad) !important; }
+html[data-mzo-theme] .loading { color: var(--mzo-text); }
+html[data-mzo-theme] .loading-ring { border-color: transparent; }
+html[data-mzo-theme] .loading-ring:nth-child(1) { border-top-color: var(--mzo-brand); }
+html[data-mzo-theme] .loading-ring:nth-child(2) { border-right-color: var(--mzo-brand); }
+html[data-mzo-theme] .loading-ring:nth-child(3) { border-bottom-color: var(--mzo-brand); }
+html[data-mzo-theme] .loading-ring:nth-child(4) { border-left-color: var(--mzo-brand); }
+html[data-mzo-theme] .loading-pulse { background: var(--mzo-brand); }
+html[data-mzo-theme] .loading-progress { background: var(--mzo-line); }
   </style>
 </head>
 <body>

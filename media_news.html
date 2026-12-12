@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-mzo-ui>
 <head>
   <meta charset="UTF-8">
   <script src="/mzo_errors.js"></script>
@@ -815,6 +815,41 @@
         font-size: 14.5px;
       }
     }
+    /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens.
+       The page's own dark-theme / light-theme body classes both resolve to the app theme. */
+    html[data-mzo-theme] {
+      --bg-dark: var(--mzo-bg); --bg-light: var(--mzo-bg);
+      --surface-dark: var(--mzo-surface); --surface-light: var(--mzo-surface);
+      --card-bg-dark: var(--mzo-surface); --card-bg-light: var(--mzo-surface);
+      --border-dark: var(--mzo-line); --border-light: var(--mzo-line);
+      --text-primary-dark: var(--mzo-text); --text-primary-light: var(--mzo-text);
+      --text-secondary-dark: var(--mzo-text-2); --text-secondary-light: var(--mzo-text-2);
+      --accent: var(--mzo-brand-solid); --accent-hover: var(--mzo-brand-solid); --accent-glow: var(--mzo-brand-soft);
+      --danger-bg-dark: var(--mzo-bad-soft); --danger-bg-light: var(--mzo-bad-soft); --danger-border: var(--mzo-bad);
+      --shadow-dark: var(--mzo-shadow); --shadow-light: var(--mzo-shadow);
+      --card-hover-shadow-dark: 0 12px 24px -10px rgba(0, 0, 0, 0.35); --card-hover-shadow-light: 0 12px 24px -10px rgba(15, 23, 42, 0.12);
+    }
+    html[data-mzo-theme] body { font-family: var(--mzo-font); }
+    html[data-mzo-theme] .header-brand-icon { background: var(--mzo-brand-solid); color: var(--mzo-on-brand); box-shadow: none; }
+    html[data-mzo-theme] .live-pulse-badge { background: var(--mzo-ok-soft); color: var(--mzo-ok); border-color: var(--mzo-ok); }
+    html[data-mzo-theme] .pulse-dot { background: var(--mzo-ok); }
+    html[data-mzo-theme] .btn-sync:hover { background: var(--mzo-brand-solid); color: var(--mzo-on-brand); border-color: var(--mzo-brand-solid); box-shadow: none; }
+    html[data-mzo-theme] .pill-btn:hover, html[data-mzo-theme] .news-card:hover { border-color: var(--mzo-brand); }
+    html[data-mzo-theme] .pill-btn.active { background: var(--mzo-brand-solid); border-color: var(--mzo-brand-solid); color: var(--mzo-on-brand) !important; box-shadow: none; }
+    html[data-mzo-theme] .pill-btn.danger-pill { border-color: var(--mzo-bad); color: var(--mzo-bad); }
+    html[data-mzo-theme] .pill-btn.danger-pill.active { background: #dc2626; border-color: #dc2626; color: #ffffff !important; box-shadow: none; }
+    html[data-mzo-theme] .pill-count, html[data-mzo-theme] .category-tag, html[data-mzo-theme] .topic-tag { background: var(--mzo-surface-2); border-color: var(--mzo-line); }
+    html[data-mzo-theme] .pill-btn.active .pill-count { background: rgba(0, 0, 0, 0.22); }
+    html[data-mzo-theme] .news-card.accident-card:hover { border-color: var(--mzo-bad) !important; box-shadow: none !important; }
+    html[data-mzo-theme] .source-pill { background: var(--mzo-brand-soft); color: var(--mzo-brand); border-color: var(--mzo-line); }
+    html[data-mzo-theme] .hazard-pill { background: var(--mzo-bad-soft); color: var(--mzo-bad); border-color: var(--mzo-bad); }
+    html[data-mzo-theme] .news-card:hover .news-title { color: var(--mzo-brand); }
+    html[data-mzo-theme] .card-footer { border-top-color: var(--mzo-line); }
+    html[data-mzo-theme] .btn-read, html[data-mzo-theme] .news-card:hover .btn-read { color: var(--mzo-brand); }
+    html[data-mzo-theme] .btn-copy-link:hover { background: var(--mzo-surface-2); color: var(--mzo-text); }
+    html[data-mzo-theme] .toast-popup { background: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+    html[data-mzo-theme] .state-btn { background: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+    html[data-mzo-theme] #lastUpdatedText { opacity: 1 !important; color: var(--mzo-text-2); }
   </style>
 </head>
 <body class="dark-theme">

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html data-mzo-ui>
 <head>
   <meta charset="UTF-8">
   <script src="/mzo_errors.js"></script>
@@ -460,6 +460,48 @@
 }
 
 
+    /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens. */
+    html[data-mzo-theme] {
+      --primary-color: var(--mzo-brand-solid);
+      --secondary-color: var(--mzo-line);
+      --background-light: var(--mzo-bg);
+      --content-bg: var(--mzo-surface);
+      --text-dark: var(--mzo-text);
+      --text-muted: var(--mzo-text-2);
+      --border-light: var(--mzo-line);
+      --highlight-border: transparent;
+      --inset-shadow: none;
+      --raised-shadow: none;
+      --tab-active-bg: var(--mzo-surface);
+    }
+    html[data-mzo-theme] body { font-family: var(--mzo-font); }
+    html[data-mzo-theme] .container { box-shadow: var(--mzo-shadow); }
+    html[data-mzo-theme] .card-header, html[data-mzo-theme] .input-group-text, html[data-mzo-theme] .table thead th,
+    html[data-mzo-theme] .nav-tabs .nav-link { background-color: var(--mzo-surface-2); color: var(--mzo-text); }
+    html[data-mzo-theme] .nav-tabs .nav-link:hover, html[data-mzo-theme] #generateObservation:hover { background-color: var(--mzo-line); }
+    html[data-mzo-theme] .nav-tabs .nav-link.active { background-color: var(--mzo-surface); color: var(--mzo-brand); border-bottom-color: var(--mzo-surface); }
+    html[data-mzo-theme] .form-select, html[data-mzo-theme] .form-control, html[data-mzo-theme] #testRecordSummary, html[data-mzo-theme] #ptrSummary {
+      background-color: var(--mzo-surface); color: var(--mzo-text);
+    }
+    html[data-mzo-theme="dark"] select {
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23a3aec2' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+    }
+    html[data-mzo-theme] .btn, html[data-mzo-theme] .btn-secondary { background-image: none; background-color: var(--mzo-surface-2); color: var(--mzo-text); border-color: var(--mzo-line); }
+    html[data-mzo-theme] .btn:hover, html[data-mzo-theme] .btn-secondary:hover { background-image: none; background-color: var(--mzo-line); color: var(--mzo-text); }
+    html[data-mzo-theme] .btn-primary, html[data-mzo-theme] .btn-primary:hover { background-image: none; background-color: var(--mzo-brand-solid); border-color: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+    html[data-mzo-theme] .btn-success, html[data-mzo-theme] .btn-success:hover { background-image: none; background-color: #15803d; border-color: #15803d; color: #fff; }
+    html[data-mzo-theme] .btn-warning, html[data-mzo-theme] .btn-warning:hover { background-image: none; background-color: var(--warning-color); border-color: var(--warning-color); color: #000; }
+    html[data-mzo-theme] .btn-outline-primary { background-color: var(--mzo-surface); color: var(--mzo-brand); border-color: var(--mzo-brand); }
+    html[data-mzo-theme] .btn-check:checked + .btn-outline-primary, html[data-mzo-theme] .btn-outline-primary:hover { background-color: var(--mzo-brand-solid); color: var(--mzo-on-brand); border-color: var(--mzo-brand-solid); }
+    html[data-mzo-theme] #alertButton, html[data-mzo-theme] #alertButton:hover { background-color: #dc3545; border-color: #dc3545; color: #fff; }
+    html[data-mzo-theme] #alertButton .text-danger { color: #fff !important; } /* red icon on a red button was invisible */
+    html[data-mzo-theme] .modal-header { background-image: none; background-color: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+    html[data-mzo-theme] .modal-content { background-color: var(--mzo-surface); color: var(--mzo-text); }
+    html[data-mzo-theme] .form-text a, html[data-mzo-theme] #generateObservation { color: var(--mzo-brand); }
+    html[data-mzo-theme] #standardLimitsIcon { background-color: var(--mzo-surface) !important; color: var(--mzo-bad) !important; }
+    html[data-mzo-theme] [style*="color:green"] { color: var(--mzo-ok) !important; }
+    html[data-mzo-theme] [style*="color:red"] { color: var(--mzo-bad) !important; }
+    html[data-mzo-theme] #loadingOverlay { background: var(--mzo-bg) !important; color: var(--mzo-bad) !important; font-family: var(--mzo-font) !important; }
   </style>
 </head>
 <body class="p-4">

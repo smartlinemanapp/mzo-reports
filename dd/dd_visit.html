@@ -7,7 +7,6 @@
   <title>DD Visit & Follow-Up Tracking Dashboard</title>
   
   <!-- Google Fonts & FontAwesome -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   
   <!-- PapaParse for fast CSV Parsing -->
@@ -380,6 +379,59 @@
       td { padding: 4px 6px; font-size: 11px; }
       .form-row { grid-template-columns: 1fr; gap: 8px; }
     }
+
+    /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens. */
+    html[data-mzo-theme] {
+      --primary-color: var(--mzo-brand);
+      --primary-hover: var(--mzo-brand);
+      --bg-card: var(--mzo-surface);
+      --bg-body: var(--mzo-bg);
+      --text-primary: var(--mzo-text);
+      --text-secondary: var(--mzo-text-2);
+      --border-color: var(--mzo-line);
+      --success-color: var(--mzo-ok);
+      --warning-color: var(--mzo-warn);
+      --danger-color: var(--mzo-bad);
+      --info-color: var(--mzo-info);
+    }
+    html[data-mzo-theme] body { font-family: var(--mzo-font); }
+    html[data-mzo-theme] .header { background: var(--mzo-surface); color: var(--mzo-text); border-bottom: 1px solid var(--mzo-line); box-shadow: var(--mzo-shadow); }
+    html[data-mzo-theme] .sync-badge, html[data-mzo-theme] .date-badge { background: var(--mzo-surface-2); }
+    html[data-mzo-theme] .sync-badge { color: var(--mzo-info) !important; }
+    html[data-mzo-theme] .sync-badge[style*="rgb(74, 222, 128)"] { color: var(--mzo-ok) !important; }
+    html[data-mzo-theme] .sync-badge[style*="rgb(248, 113, 113)"] { color: var(--mzo-bad) !important; }
+    html[data-mzo-theme] .date-badge { color: var(--mzo-warn); }
+    html[data-mzo-theme] .average-card { box-shadow: var(--mzo-shadow); }
+    html[data-mzo-theme] .average-card.active-filter, html[data-mzo-theme] .view-tab.active { background: var(--mzo-brand-soft); }
+    html[data-mzo-theme] .view-tab:hover { background: var(--mzo-surface-2); }
+    html[data-mzo-theme] .filter-group select, html[data-mzo-theme] .filter-group input,
+    html[data-mzo-theme] .form-group input, html[data-mzo-theme] .form-group select, html[data-mzo-theme] .form-group textarea { background-color: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line); }
+    html[data-mzo-theme] th { background: var(--mzo-surface-2); color: var(--mzo-text-2); }
+    html[data-mzo-theme] tr:hover { background-color: var(--mzo-surface-2); }
+    html[data-mzo-theme] .badge-visited { background: var(--mzo-ok-soft); color: var(--mzo-ok); }
+    html[data-mzo-theme] .badge-pending { background: var(--mzo-warn-soft); color: var(--mzo-warn); }
+    html[data-mzo-theme] .badge-paid { background: var(--mzo-ok-soft); color: var(--mzo-ok); }
+    html[data-mzo-theme] .badge-live { background: var(--mzo-info-soft); color: var(--mzo-info); }
+    html[data-mzo-theme] .badge-discon { background: var(--mzo-bad-soft); color: var(--mzo-bad); }
+    html[data-mzo-theme] .badge-notfound, html[data-mzo-theme] .badge-othersource { background: var(--mzo-surface-2); color: var(--mzo-text-2); }
+    html[data-mzo-theme] .btn-small:hover, html[data-mzo-theme] .btn-solid, html[data-mzo-theme] .btn-solid:hover { background: var(--mzo-brand-solid); border-color: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+    html[data-mzo-theme] .btn-success:hover { background: var(--mzo-ok); border-color: var(--mzo-ok); color: var(--mzo-bg); }
+    html[data-mzo-theme] .modal { background: var(--mzo-overlay); }
+    html[data-mzo-theme] .modal-content, html[data-mzo-theme] .pagination-controls { background: var(--mzo-surface); color: var(--mzo-text); }
+    html[data-mzo-theme] .modal-header, html[data-mzo-theme] .consumer-summary-box, html[data-mzo-theme] .timeline-card { background: var(--mzo-surface-2); border-color: var(--mzo-line); }
+    html[data-mzo-theme] .modal-header button { color: var(--mzo-text); }
+    html[data-mzo-theme] .timeline-card.status-Paid { background: var(--mzo-ok-soft); }
+    html[data-mzo-theme] .timeline-visitor { color: var(--mzo-text); }
+    html[data-mzo-theme] .timeline-remarks { background: var(--mzo-surface); border-color: var(--mzo-line); }
+    html[data-mzo-theme] #paidFieldsContainer { background: var(--mzo-ok-soft) !important; border-color: var(--mzo-line) !important; }
+    html[data-mzo-theme] #paidFieldsContainer label, html[data-mzo-theme] [style*="color:#047857"] { color: var(--mzo-ok) !important; }
+    html[data-mzo-theme] [style*="background:#e0e7ff"] { background: var(--mzo-brand-soft) !important; color: var(--mzo-brand) !important; }
+    html[data-mzo-theme] [style*="background:#f8fafc"] { background: var(--mzo-surface-2) !important; }
+    /* Phone: let the 2-column filter grid shrink instead of widening the page. */
+    .filter-group { min-width: 0; }
+    .filter-group select, .filter-group input { width: 100%; min-width: 0; box-sizing: border-box; }
+    html[data-mzo-theme] .pagination-controls button { min-height: 32px; padding: 4px 10px; border: 1px solid var(--mzo-line); border-radius: 6px; background: var(--mzo-surface-2); color: var(--mzo-text); font: inherit; cursor: pointer; }
+    html[data-mzo-theme] .pagination-controls button:disabled { color: var(--mzo-text-2); cursor: not-allowed; }
   </style>
 </head>
 <body>

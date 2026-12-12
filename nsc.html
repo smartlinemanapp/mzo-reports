@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <script src="/mzo_errors.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/mzo_theme.js?v=2"></script>
   <title>Pending NSC: Malda Zone</title>
 
   <!-- Preconnect external resources -->
@@ -16,8 +17,6 @@
   <!-- Bootstrap 5 CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
-  <!-- Google Fonts - Poppins -->
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -28,6 +27,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
   <script src="mzo_data_hub.js?v=87"></script>
   <script src="mzo_scope.js?v=10"></script>
+  <script src="mzo_standing.js?v=2"></script>
   <script src="mzo_presets_hub.js?v=87"></script>
   <script src="mzo_app_update.js?v=87"></script>
   <!-- noUiSlider CSS -->
@@ -91,13 +91,37 @@
       --text-lg: 1.125rem;
       --text-xl: 1.25rem;
     }
+    /* Shared theme (mzo_ui.css): page colours follow the app theme. */
+    html[data-mzo-theme] {
+      --surface: var(--mzo-surface);
+      --background: var(--mzo-bg);
+      --text-primary: var(--mzo-text);
+      --text-secondary: var(--mzo-text-2);
+      --text-tertiary: var(--mzo-text-2);
+      --gray-50: var(--mzo-surface-2);
+      --gray-100: var(--mzo-surface-2);
+      --gray-200: var(--mzo-line);
+      --gray-300: var(--mzo-line);
+    }
+    html[data-mzo-theme="dark"] {
+      --gray-400: #7c879c;
+      --gray-500: var(--mzo-text-2);
+      --gray-600: var(--mzo-text-2);
+      --gray-700: var(--mzo-text);
+      --gray-800: var(--mzo-text);
+      --gray-900: var(--mzo-text);
+      --primary: var(--mzo-brand-solid);
+    }
+    html[data-mzo-theme="dark"] .text-primary,
+    html[data-mzo-theme="dark"] .detail-group h6,
+    html[data-mzo-theme="dark"] .nsc-filter-toggle[aria-expanded="true"] { color: var(--mzo-brand) !important; }
 
     * {
       box-sizing: border-box;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      font-family: var(--mzo-font, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
       background-color: var(--background);
       color: var(--text-primary);
       margin: 0;
@@ -1629,6 +1653,42 @@
       max-width: 220px !important;
     }
   </style>
+  <link rel="stylesheet" href="/mzo_ui.css?v=2">
+  <style>
+    /* Shared look (mzo_ui.css) on this page: calm header, themed chips and bars. */
+    html[data-mzo-theme] .dashboard-header {
+      background: var(--mzo-surface);
+      color: var(--mzo-text);
+      border-bottom: 1px solid var(--mzo-line);
+      box-shadow: var(--mzo-shadow);
+    }
+    html[data-mzo-theme] .dashboard-header h2 { color: var(--mzo-text); }
+    html[data-mzo-theme] .dashboard-header #reportDateSpan { background: var(--mzo-surface-2); color: var(--mzo-text-2); }
+    html[data-mzo-theme] .dashboard-header .nsc-hdr-btn { color: var(--mzo-text); border-color: var(--mzo-line); background: transparent; }
+    html[data-mzo-theme] .dashboard-header .nsc-hdr-btn:hover { border-color: var(--mzo-brand); color: var(--mzo-brand); }
+    html[data-mzo-theme] .search-bar-wrapper .input-group-text { background: var(--mzo-surface); color: var(--mzo-text-2); border-color: var(--mzo-line); }
+    html[data-mzo-theme] .class-filter-bar,
+    html[data-mzo-theme] .class-filter-stack { background-color: var(--mzo-surface-2) !important; border-color: var(--mzo-line) !important; }
+    html[data-mzo-theme] .class-filter-bar .form-check-label,
+    html[data-mzo-theme] .class-filter-stack .form-check-label { color: var(--mzo-text) !important; }
+    html[data-mzo-theme] .class-filter-bar .text-muted,
+    html[data-mzo-theme] .class-filter-bar span[data-count-key],
+    html[data-mzo-theme] .class-filter-stack .text-muted,
+    html[data-mzo-theme] .class-filter-stack span[data-count-key] { color: var(--mzo-brand) !important; }
+    html[data-mzo-theme] .filter-chip-locked { background: var(--mzo-brand-soft); border-color: var(--mzo-line); color: var(--mzo-brand); }
+    html[data-mzo-theme] .form-select:disabled { background-color: var(--mzo-surface-2); color: var(--mzo-text-2); }
+    html[data-mzo-theme] .search-bar-wrapper .input-group-text.bg-white { background: var(--mzo-surface) !important; }
+    html[data-mzo-theme] .form-select.filter-active,
+    html[data-mzo-theme] .form-control.filter-active {
+      background-color: var(--mzo-brand-soft) !important;
+      color: var(--mzo-text) !important;
+      border-color: var(--mzo-brand) !important;
+    }
+    html[data-mzo-theme="dark"] .btn-outline-secondary { --bs-btn-color: var(--mzo-text-2); --bs-btn-border-color: var(--mzo-line); }
+    html[data-mzo-theme="dark"] .btn-outline-danger { --bs-btn-color: var(--mzo-bad); --bs-btn-border-color: var(--mzo-bad); }
+    html[data-mzo-theme="dark"] .btn-outline-primary { --bs-btn-color: var(--mzo-brand); --bs-btn-border-color: var(--mzo-brand); }
+    #nscBrief { margin: 0 0 8px; }
+  </style>
 </head>
 
 <body>
@@ -1656,7 +1716,7 @@
           title="Reload NSC data from server" aria-label="Refresh data">
           <i class="fas fa-sync-alt" aria-hidden="true"></i><span class="nsc-hdr-btn-label"> Refresh</span>
         </button>
-        <button type="button" id="nscTopDelayedBtn" class="btn btn-outline-light btn-sm nsc-hdr-btn"
+        <button type="button" id="nscTopDelayedBtn" class="btn btn-outline-light btn-sm nsc-hdr-btn d-none"
           title="View top 10 most delayed cases" aria-label="Top delayed cases">
           <i class="fas fa-hourglass-half" aria-hidden="true"></i><span class="nsc-hdr-btn-label"> Top delayed</span>
         </button>
@@ -1666,6 +1726,8 @@
         </a>
       </div>
     </div>
+
+    <section id="nscBrief" aria-label="Where you stand and what needs action" hidden></section>
 
     <div id="nscSourcePicker" class="nsc-source-picker d-none">
       <label for="nscDataSource" class="mb-0">Data source</label>
@@ -2640,6 +2702,8 @@
         }
 
         const loadedRowCount = rawData.length;
+        nscRankRows = rawData; // every office, for the rank only
+        nscRankCard = null;
         if (window.MzoScope) rawData = window.MzoScope.filterRows(rawData);
         if (nscDataSource === 'synced_folder') rawData = rawData.filter(isMaldaZoneNscRow);
         filteredData = rawData.slice();
@@ -2859,11 +2923,52 @@
         urgentModalTimer = null;
       }
 
-      // Don't interrupt page load — wait until the dashboard has settled
-      urgentModalTimer = setTimeout(() => {
-        urgentModalTimer = null;
-        showUrgentModal(data, { auto: true });
-      }, 8000);
+      // The list no longer opens by itself: "Top 10 most delayed" in the brief strip opens it.
+    }
+
+    // ---- Brief strip: rank + overdue applications (counts ignore the delay filter itself) ----
+    let nscRankRows = null;
+    let nscRankCard = null;
+    const NSC_BRIEF_ACTIONS = [
+      { range: 'More than 1 year', label: 'Over 1 year', tone: 'bad' },
+      { range: 'More than 6 month', label: 'Over 6 months', tone: 'bad' },
+      { range: 'More than 1 month', label: 'Over 1 month', tone: 'warn' }
+    ];
+    function updateNscBrief(f, classFilter) {
+      const host = document.getElementById('nscBrief');
+      if (!host || !window.MzoStanding) return;
+      if (!nscRankCard && nscRankRows && nscRankRows.length) {
+        try { nscRankCard = window.MzoStanding.rankFor(window.MzoScope, 'nsc', { nsc: nscRankRows }); } catch (_) {}
+      }
+      const g = Object.assign({}, f, { delayRange2: '' });
+      const counts = {};
+      NSC_BRIEF_ACTIONS.forEach((a) => { counts[a.range] = 0; });
+      for (let i = 0; i < rawData.length; i++) {
+        const d = rawData[i];
+        if (!rowMatchesFilters(d, g)) continue;
+        if (classFilter === 'non-agri' && d._class === 'A') continue;
+        if (classFilter === 'agri-only' && d._class !== 'A') continue;
+        NSC_BRIEF_ACTIONS.forEach((a) => { if (isInDelayRange2(d, a.range)) counts[a.range]++; });
+      }
+      const current = getFilterValue('delayRange2Filter');
+      window.MzoStanding.renderBrief(host, {
+        rank: nscRankCard,
+        rankLabel: 'Pending NSC rank',
+        allClear: 'No application is over a month old',
+        actions: NSC_BRIEF_ACTIONS.map((a) => ({
+          label: a.label,
+          count: counts[a.range],
+          tone: a.tone,
+          active: current === a.range,
+          onClick: () => {
+            setFilterValue('delayRange2Filter', current === a.range ? '' : a.range);
+            applyFilters();
+          }
+        })),
+        links: [{ label: 'Top 10 most delayed', icon: 'fas fa-hourglass-half', onClick: () => {
+          showUrgentModal(urgentModalDataCache || rawData, { auto: false });
+        } }]
+      });
     }
 
     let urgentSort = null;
@@ -3789,6 +3894,7 @@
       );
 
       updateKpiBadge();
+      try { updateNscBrief(f, classFilter); } catch (err) { console.warn('[NSC brief]', err); }
 
       // 3. Update KPI Cards (counts and averages) - fast, do in real-time
       updateDashboard();

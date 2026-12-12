@@ -9,9 +9,6 @@
   <title>Safety Inspection Dashboard</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="mzo_data_hub.js"></script>
   <style>
@@ -673,6 +670,43 @@
       from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page variables -> --mzo-* tokens. */
+    html[data-mzo-theme] {
+      --primary: var(--mzo-brand-solid);
+      --primary-light: var(--mzo-brand-solid);
+      --primary-dark: var(--mzo-text);
+      --bg-color: var(--mzo-bg);
+      --card-bg: var(--mzo-surface);
+      --text-main: var(--mzo-text);
+      --text-muted: var(--mzo-text-2);
+      --success: var(--mzo-ok);
+      --warning: var(--mzo-warn);
+      --danger: var(--mzo-bad);
+      --border-color: var(--mzo-line);
+      --shadow: var(--mzo-shadow);
+      --shadow-lg: var(--mzo-shadow);
+    }
+    html[data-mzo-theme] body { font-family: var(--mzo-font); }
+    html[data-mzo-theme] .header { background: var(--mzo-surface); }
+    html[data-mzo-theme] .header h1, html[data-mzo-theme] .dashboard-section h2, html[data-mzo-theme] .leaderboard-section-title { color: var(--mzo-text); }
+    html[data-mzo-theme] .modal-header { background: var(--mzo-surface-2); color: var(--mzo-text); border-bottom: 1px solid var(--mzo-line); }
+    html[data-mzo-theme] .close-modal, html[data-mzo-theme] .modal-btn { color: var(--mzo-text); }
+    html[data-mzo-theme] .modal-btn { background: var(--mzo-surface); border: 1px solid var(--mzo-line); }
+    html[data-mzo-theme] .modal { background-color: var(--mzo-overlay); }
+    html[data-mzo-theme] select { background: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line); }
+    html[data-mzo-theme] .mini-table th, html[data-mzo-theme] .leaderboard-table th, html[data-mzo-theme] .tab-btn { background: var(--mzo-surface-2); }
+    html[data-mzo-theme] .mini-table td, html[data-mzo-theme] .leaderboard-table td { color: var(--mzo-text); }
+    html[data-mzo-theme] .mini-table tr.clickable-row:hover { background: var(--mzo-surface-2); }
+    html[data-mzo-theme] .mini-table th.sortable-header:hover, html[data-mzo-theme] .leaderboard-rank, html[data-mzo-theme] [style*="color: var(--primary)"] { color: var(--mzo-brand) !important; }
+    html[data-mzo-theme] .tab-btn.active { background: var(--mzo-surface); color: var(--mzo-brand); border-color: var(--mzo-brand); box-shadow: 0 4px 0 var(--mzo-surface); }
+    html[data-mzo-theme] .action-btn { background: var(--mzo-brand-soft); color: var(--mzo-brand); }
+    html[data-mzo-theme] .action-btn:hover { background: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+    html[data-mzo-theme] .duration-badge { background: var(--mzo-bad-soft); color: var(--mzo-bad); }
+    html[data-mzo-theme] .badge-overall { background: var(--mzo-warn-soft); color: var(--mzo-warn); }
+    html[data-mzo-theme] .badge-region { background: var(--mzo-ok-soft); color: var(--mzo-ok); }
+    html[data-mzo-theme] .badge-division { background: var(--mzo-info-soft); color: var(--mzo-info); }
+    html[data-mzo-theme] [style*="color: #B8860B"] { color: var(--mzo-warn) !important; }
+    html[data-mzo-theme] tr[style*="background-color: #e3f2fd"] { background-color: var(--mzo-brand-soft) !important; border-top-color: var(--mzo-line) !important; }
   </style>
 </head>
 

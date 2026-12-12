@@ -15,7 +15,6 @@
     <script src="mzo_presets_hub.js"></script>
     <script src="mzo_scope.js?v=8"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
         
         :root {
             --bg-dark: #f0f2f5; /* Off-white body background */
@@ -549,6 +548,40 @@
                 padding: 2px 6px !important;
                 font-size: 10px !important;
             }
+        }
+
+        /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens. */
+        html[data-mzo-theme] {
+            --bg-dark: var(--mzo-bg);
+            --bg-card: var(--mzo-surface);
+            --accent-blue: var(--mzo-brand);
+            --text-primary: var(--mzo-text);
+            --text-secondary: var(--mzo-text-2);
+            --border-color: var(--mzo-line);
+        }
+        html[data-mzo-theme] body { font-family: var(--mzo-font); }
+        html[data-mzo-theme] .glass-card { box-shadow: var(--mzo-shadow) !important; }
+        html[data-mzo-theme] .tab-btn:hover, html[data-mzo-theme] th:hover, html[data-mzo-theme] .year-pill:hover { background-color: var(--mzo-surface-2) !important; }
+        html[data-mzo-theme] .tab-btn.active, html[data-mzo-theme] .hist-icon-btn.primary, html[data-mzo-theme] .year-checkbox:checked, html[data-mzo-theme] .hist-filter-badge {
+            background: var(--mzo-brand-solid) !important; border-color: var(--mzo-brand-solid) !important; color: var(--mzo-on-brand) !important; box-shadow: none !important;
+        }
+        html[data-mzo-theme] select, html[data-mzo-theme] .year-checkbox, html[data-mzo-theme] .hist-icon-btn { background-color: var(--mzo-surface) !important; color: var(--mzo-text) !important; border-color: var(--mzo-line) !important; }
+        html[data-mzo-theme] .hist-icon-btn.primary { background-color: var(--mzo-brand-solid) !important; color: var(--mzo-on-brand) !important; }
+        html[data-mzo-theme] .form-select:disabled, html[data-mzo-theme] select:disabled, html[data-mzo-theme] select.mzo-filter-locked { background: var(--mzo-surface-2) !important; }
+        html[data-mzo-theme] th { background: var(--mzo-surface-2) !important; }
+        html[data-mzo-theme] td { border-bottom-color: var(--mzo-line) !important; }
+        html[data-mzo-theme] tr:hover td { background: var(--mzo-surface-2) !important; }
+        html[data-mzo-theme] .year-pill, html[data-mzo-theme] .bg-slate-900\/30 { background: var(--mzo-surface-2) !important; }
+        html[data-mzo-theme] .bg-slate-900\/50 { background-color: var(--mzo-bg) !important; }
+        html[data-mzo-theme] .year-pill.active, html[data-mzo-theme] .avg-pill { background: var(--mzo-brand-soft) !important; color: var(--mzo-brand) !important; }
+        html[data-mzo-theme] .text-blue-400, html[data-mzo-theme] .text-blue-500 { color: var(--mzo-brand) !important; }
+        html[data-mzo-theme] #group-region.bg-blue-600, html[data-mzo-theme] #group-division.bg-blue-600, html[data-mzo-theme] #group-ccc.bg-blue-600 { background-color: var(--mzo-brand-solid) !important; color: var(--mzo-on-brand) !important; }
+        html[data-mzo-theme] .custom-scrollbar::-webkit-scrollbar-track { background: var(--mzo-surface-2); }
+        html[data-mzo-theme] .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--mzo-line); }
+        @media (max-width: 767px) {
+            html[data-mzo-theme] .hist-top { background: var(--mzo-surface); box-shadow: var(--mzo-shadow); }
+            html[data-mzo-theme] .hist-filter-toggle[aria-expanded="true"] { background: var(--mzo-brand-soft) !important; color: var(--mzo-brand) !important; border-color: var(--mzo-brand) !important; }
+            html[data-mzo-theme] .hist-filter-backdrop { background: var(--mzo-overlay); }
         }
     </style>
 </head>
@@ -1209,18 +1242,22 @@
                     },
                     scales: {
                         x: {
-                            grid: { color: 'rgba(0,0,0,0.05)' },
-                            ticks: { color: '#475569', font: { size: 11 } }
+                            grid: { color: histGridColor() },
+                            ticks: { color: histTickColor(), font: { size: 11 } }
                         },
                         y: {
                             beginAtZero: true,
-                            grid: { color: 'rgba(0,0,0,0.05)' },
-                            ticks: { color: '#475569', font: { size: 11 } }
+                            grid: { color: histGridColor() },
+                            ticks: { color: histTickColor(), font: { size: 11 } }
                         }
                     }
                 }
             });
         }
+
+        function histGridColor() { return (window.MzoTheme && window.MzoTheme.token('--mzo-chart-grid')) || 'rgba(0,0,0,0.05)'; }
+        function histTickColor() { return (window.MzoTheme && window.MzoTheme.token('--mzo-text-2')) || '#475569'; }
+        if (window.MzoTheme) window.MzoTheme.onChange(() => { try { if (chart) renderChart(); } catch (_) {} });
 
         function setGrouping(level) {
             tableGrouping = level;

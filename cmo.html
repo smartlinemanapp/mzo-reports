@@ -8,7 +8,6 @@
   <title>CMO Grievances</title>
   <!-- Google Fonts -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --primary: #1976d2;
@@ -966,6 +965,47 @@
       color: white;
       box-shadow: var(--elevation-2);
     }
+
+    /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens. */
+    html[data-mzo-theme] {
+      --primary: var(--mzo-brand);
+      --primary-light: var(--mzo-brand-solid);
+      --primary-dark: var(--mzo-surface-2);
+      --secondary: var(--mzo-warn);
+      --text-primary: var(--mzo-text);
+      --text-secondary: var(--mzo-text-2);
+      --bg-light: var(--mzo-bg);
+      --card-bg: var(--mzo-surface);
+      --surface: var(--mzo-surface);
+      --divider: var(--mzo-line);
+      --success: var(--mzo-ok);
+      --warning: var(--mzo-warn);
+      --danger: var(--mzo-bad);
+      --elevation-1: var(--mzo-shadow);
+    }
+    html[data-mzo-theme] body { font-family: var(--mzo-font); }
+    html[data-mzo-theme] header { background: var(--mzo-surface); color: var(--mzo-text); border-bottom: 1px solid var(--mzo-line); box-shadow: var(--mzo-shadow); }
+    html[data-mzo-theme] #report-date { color: var(--mzo-text-2); opacity: 1; }
+    html[data-mzo-theme] #total-pending-zone { background: var(--mzo-bad-soft); color: var(--mzo-bad); }
+    html[data-mzo-theme] #time-filter-buttons button, html[data-mzo-theme] .modal-tab-button { background-color: var(--mzo-surface-2); color: var(--mzo-text); border: 1px solid var(--mzo-line); box-shadow: none; }
+    html[data-mzo-theme] #time-filter-buttons button.active, html[data-mzo-theme] .modal-tab-button.active { background-color: var(--mzo-brand-solid); border-color: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+    html[data-mzo-theme] .card.all-districts { background-color: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+    html[data-mzo-theme] .card.all-districts h3, html[data-mzo-theme] .card.all-districts .stat-line p, html[data-mzo-theme] .card.all-districts .stat-line span { color: var(--mzo-on-brand); }
+    html[data-mzo-theme] .table-container h3 { background: var(--mzo-surface-2); }
+    html[data-mzo-theme] th, html[data-mzo-theme] tr[id^="ps-"] td>div table th { background: var(--mzo-surface-2); color: var(--mzo-text-2); font-weight: 600; }
+    html[data-mzo-theme] tr.clickable:hover td, html[data-mzo-theme] .category-header-row:hover td { background: var(--mzo-brand-soft); }
+    html[data-mzo-theme] tr[id^="ps-"] td>div { background: var(--mzo-surface); }
+    html[data-mzo-theme] .details-icon, html[data-mzo-theme] .details-icon:hover { background: var(--mzo-brand-soft); color: var(--mzo-brand); }
+    html[data-mzo-theme] tr[id^="ps-"] td>div .details-icon, html[data-mzo-theme] tr[id^="ps-"] td>div .details-icon:hover { background: var(--mzo-warn-soft); color: var(--mzo-warn); }
+    html[data-mzo-theme] .modal { background: var(--mzo-overlay); }
+    html[data-mzo-theme] .modal-content { border: 1px solid var(--mzo-line); }
+    html[data-mzo-theme] .modal-close:hover { background: var(--mzo-surface-2); }
+    html[data-mzo-theme] #modal-live-since { background: var(--mzo-bad-soft); }
+    html[data-mzo-theme] .phone-icon { background: var(--mzo-ok); color: var(--mzo-bg); }
+    html[data-mzo-theme] .phone-icon:hover { background: var(--mzo-ok); filter: brightness(1.1); }
+    html[data-mzo-theme] #loading-modal { background: var(--mzo-overlay); color: var(--mzo-text); }
+    html[data-mzo-theme] #grievance-float-btn { background: var(--mzo-bad); color: var(--mzo-bg); }
+    html[data-mzo-theme] .breadcrumb-item a:hover { background-color: var(--mzo-brand-soft); }
   </style>
 </head>
 

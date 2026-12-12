@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-mzo-ui>
 <head>
   <meta charset="UTF-8">
   <script src="/mzo_errors.js"></script>
@@ -579,6 +579,37 @@
         .admin-upload .msg.show { display: block; }
         .admin-upload .msg.ok { color: #166534; }
         .admin-upload .msg.err { color: #991b1b; }
+
+        /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens. */
+        html[data-mzo-theme] body { background: var(--mzo-bg); color: var(--mzo-text); font-family: var(--mzo-font); }
+        html[data-mzo-theme] .card, html[data-mzo-theme] .metric-card, html[data-mzo-theme] .tabs, html[data-mzo-theme] .table-container, html[data-mzo-theme] .modal-content, html[data-mzo-theme] .year-tab-btn { background: var(--mzo-surface); border-color: var(--mzo-line); }
+        html[data-mzo-theme] .filters, html[data-mzo-theme] .year-tabs-container, html[data-mzo-theme] .month-details, html[data-mzo-theme] .table-header { background: var(--mzo-surface-2); border-color: var(--mzo-line); }
+        html[data-mzo-theme] .filter-select { background-color: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line); }
+        html[data-mzo-theme] .filter-select:disabled { background-color: var(--mzo-surface-2); color: var(--mzo-text-2); }
+        html[data-mzo-theme] .title, html[data-mzo-theme] .metric-value, html[data-mzo-theme] .suggestion-item span { color: var(--mzo-text); }
+        html[data-mzo-theme] .subtitle, html[data-mzo-theme] .kpi-section-label, html[data-mzo-theme] .metric-label, html[data-mzo-theme] .table-header, html[data-mzo-theme] .tab-btn, html[data-mzo-theme] .month-row,
+        html[data-mzo-theme] .expand-btn, html[data-mzo-theme] .suggestion-body, html[data-mzo-theme] .loading-overlay p, html[data-mzo-theme] .text-gray-500, html[data-mzo-theme] .admin-upload .hint { color: var(--mzo-text-2); }
+        html[data-mzo-theme] .kpi-section-label span { color: var(--mzo-text-2); }
+        html[data-mzo-theme] .tab-btn.active { color: var(--mzo-brand); }
+        html[data-mzo-theme] .tab-btn:hover:not(.active), html[data-mzo-theme] .expand-btn:hover { color: var(--mzo-text); background-color: var(--mzo-surface-2); }
+        html[data-mzo-theme] .metric-card:hover { border-color: var(--mzo-text-2); }
+        html[data-mzo-theme] .metric-card.active { background: var(--mzo-brand-soft); }
+        html[data-mzo-theme] .metric-card--count .metric-chip { background: var(--mzo-surface-2); color: var(--mzo-text-2); }
+        html[data-mzo-theme] .metric-card--list .metric-chip { background: var(--mzo-info-soft); color: var(--mzo-info); }
+        html[data-mzo-theme] .table-row:hover, html[data-mzo-theme] .ccc-row-modal.is-count:hover { background: var(--mzo-surface-2); }
+        html[data-mzo-theme] .ccc-row-modal.is-list:hover { background-color: var(--mzo-brand-soft); }
+        html[data-mzo-theme] .important-alert { background: var(--mzo-warn-soft); color: var(--mzo-text); }
+        html[data-mzo-theme] .important-alert strong { color: var(--mzo-warn); }
+        html[data-mzo-theme] .year-tab-btn { color: var(--mzo-text-2); }
+        html[data-mzo-theme] .year-tab-btn.active { background: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+        html[data-mzo-theme] .year-tab-btn:hover:not(.active) { background-color: var(--mzo-brand-soft); color: var(--mzo-brand); }
+        html[data-mzo-theme] .loading-overlay { background: var(--mzo-overlay); }
+        html[data-mzo-theme] .modal-overlay { background: var(--mzo-overlay); }
+        html[data-mzo-theme] .text-red-500 { color: var(--mzo-bad); }
+        html[data-mzo-theme] .admin-upload .bar-track { background: var(--mzo-line); }
+        html[data-mzo-theme] .admin-upload .msg.ok { color: var(--mzo-ok); }
+        html[data-mzo-theme] .admin-upload .msg.err { color: var(--mzo-bad); }
+        html[data-mzo-theme] .suggestion-body p.italic, html[data-mzo-theme] p.italic[style*="#64748b"] { color: var(--mzo-text-2) !important; }
     </style>
 </head>
 <body>
@@ -797,6 +828,7 @@
     </div>
     
     <script src="/mzo_data_hub.js?v=87"></script>
+    <script src="/mzo_scope.js?v=10"></script>
     <script src="/mzo_upload_handoff.js?v=1"></script>
     <script src="/lib/sheet_mirror_client.js?v=108"></script>
     <script src="/lib/defective_meter_pipeline.js?v=84"></script>
@@ -904,12 +936,53 @@
             return fetchCsvRows(url);
         }
 
+        // The source file also holds other zones' offices (34xxxxx codes). Keep Malda Zone
+        // offices (66xxxxx), then the signed-in user's office scope.
+        function defectiveScopeRows(rows) {
+            const zone = (rows || []).filter(function (r) { return /^66\d{5}$/.test(String(r && r.CCC_CODE || '').trim()); });
+            return window.MzoScope ? window.MzoScope.filterRows(zone) : zone;
+        }
+
+        // Fix the office selects to the login (this page's select ids are its own).
+        function lockDefectiveOffice() {
+            const S = window.MzoScope;
+            const scope = S && S.getScope();
+            if (!scope || scope.unscoped) return;
+            const one = (set) => (set && set.size === 1 ? Array.from(set)[0] : '');
+            const parent = (code) => (S.parentOfCcc ? S.parentOfCcc(code) : null);
+            let region = null, division = null, ccc = null;
+            regionDivisionCccMapping.forEach(function (r) {
+                r.divisions.forEach(function (d) {
+                    d.cccs.forEach(function (c) {
+                        const p = parent(c.cccCode);
+                        if (!p) return;
+                        if (scope.level === 'ccc' && p.ccc === one(scope.cccs)) { region = r; division = d; ccc = c; }
+                        if (scope.level === 'division' && p.division === one(scope.divisions)) { region = r; division = d; }
+                        if (scope.level === 'region' && p.region === one(scope.regions)) { region = r; }
+                    });
+                });
+            });
+            if (!region) return;
+            regionSelect.value = region.regionCode;
+            populateDivisions(region.regionCode);
+            regionSelect.disabled = true;
+            if (division) {
+                divisionSelect.value = division.divisionCode;
+                populateCccs(division.divisionCode);
+                divisionSelect.disabled = true;
+            }
+            if (ccc) {
+                cccSelect.value = ccc.cccCode;
+                cccSelect.disabled = true;
+            }
+        }
+
         async function ensureDetailsLoaded() {
             if (detailsLoaded) return detailsRows;
             if (detailsLoading) return detailsLoading;
             const url = sheetMeta.detailsCsvUrl || DEFECTIVE_SHEET_DEFAULTS.detailsCsvUrl;
             detailsLoading = loadCsvRows('CACHE_DEFECTIVE_DETAILS', url).then(function (rows) {
-                detailsRows = rows.map(function (r, i) {
+                detailsRows = defectiveScopeRows(rows).map(function (r, i) {
                     r.__idx = i;
                     return r;
                 });
@@ -2404,8 +2477,9 @@ function renderConsumerWiseModalContent(cccCode, cccName, originalMetricType) {
             if (!looksLikeSummary) {
                 throw new Error('Summary is empty.');
             }
-            defectiveMeterData = rows;
+            defectiveMeterData = defectiveScopeRows(rows);
             populateRegions();
+            lockDefectiveOffice();
             populateClasses();
             populateYearSelect();
             try {
@@ -2433,7 +2507,13 @@ function renderConsumerWiseModalContent(cccCode, cccName, originalMetricType) {
                 `;
             } finally {
                 globalLoadingOverlay.classList.remove('visible');
-                openModal('suggestion-modal-overlay');
+                // Best Practice note: at most once a day (the BEST PRACTICE button opens it any time).
+                let seenToday = false;
+                try { seenToday = localStorage.getItem('mzo_defective_notice_day') === new Date().toDateString(); } catch (_) {}
+                if (!seenToday) {
+                    openModal('suggestion-modal-overlay');
+                    try { localStorage.setItem('mzo_defective_notice_day', new Date().toDateString()); } catch (_) {}
+                }
             }
         });
 

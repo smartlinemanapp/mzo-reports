@@ -1,3 +1,15 @@
+// Shared theme switch: a report page opts in with <html data-mzo-ui>.
+// Its first script (this file) then loads /mzo_theme.js, which links /mzo_ui.css.
+// Pages without the attribute are not touched.
+(function () {
+    try {
+        var root = document.documentElement;
+        if (!root || !root.hasAttribute('data-mzo-ui') || window.MzoTheme) return;
+        if (document.querySelector('script[src*="mzo_theme.js"]')) return;
+        if (document.readyState === 'loading') document.write('<script src="/mzo_theme.js?v=2"><\/script>');
+    } catch (err) {}
+})();
+
 /**
  * Shared error handling for report pages.
  * Session loss, no-access, failed fetches, bad sheets, and uncaught errors.

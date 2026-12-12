@@ -12,6 +12,37 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="dashboard.css">
+    <style>
+        /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). dashboard.css colours -> --mzo-* tokens. */
+        html[data-mzo-theme] {
+            --bg-primary: var(--mzo-bg);
+            --bg-secondary: var(--mzo-surface-2);
+            --bg-card: var(--mzo-surface);
+            --bg-hover: var(--mzo-brand-soft);
+            --text-primary: var(--mzo-text);
+            --text-secondary: var(--mzo-text-2);
+            --text-muted: var(--mzo-text-2);
+            --border-color: var(--mzo-line);
+            --shadow-sm: var(--mzo-shadow);
+            --shadow-md: var(--mzo-shadow);
+            --shadow-lg: var(--mzo-shadow);
+            --font-family: var(--mzo-font);
+        }
+        html[data-mzo-theme] body { font-family: var(--mzo-font); }
+        html[data-mzo-theme] body::before { display: none; }
+        html[data-mzo-theme] .header-text h1, html[data-mzo-theme] .card-value {
+            background: none; -webkit-text-fill-color: currentColor; color: var(--mzo-text);
+        }
+        html[data-mzo-theme] .summary-card.alert .card-value { background: none; -webkit-text-fill-color: currentColor; color: var(--mzo-warn); }
+        html[data-mzo-theme] .refresh-btn, html[data-mzo-theme] .export-btn { background: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+        html[data-mzo-theme] .filter-select:hover, html[data-mzo-theme] .filter-select:focus { border-color: var(--mzo-brand); }
+        html[data-mzo-theme] .loading-overlay, html[data-mzo-theme] .modal-overlay { background: var(--mzo-overlay); }
+        html[data-mzo-theme] .loading-overlay p { color: var(--mzo-text); }
+        html[data-mzo-theme] .spinner { border-color: var(--mzo-line); border-top-color: var(--mzo-brand); }
+        html[data-mzo-theme] .detail-row td { background: var(--mzo-surface-2); }
+        html[data-mzo-theme] .breakdown-table th { background: var(--mzo-surface); }
+        html[data-mzo-theme] ::-webkit-scrollbar-thumb { background: var(--mzo-line); }
+    </style>
 </head>
 
 <body>

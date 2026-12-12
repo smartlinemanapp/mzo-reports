@@ -7,8 +7,6 @@
     <title>Docket Closure Data Visualization</title>
     <!-- D3.js CDN for data processing (still used for aggregation) -->
     <script src="https://d3js.org/d3.v7.min.js"></script>
-    <!-- Google Fonts - Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <!-- Tailwind CSS CDN -->
     <!-- Tailwind CSS (Static) -->
     <link rel="stylesheet" href="../tailwind_dist.css">
@@ -235,6 +233,40 @@
         .modal-button:hover {
             background-color: #2f855a; /* emerald-700 */
         }
+
+        /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens. */
+        html[data-mzo-theme] body { background-color: var(--mzo-bg); color: var(--mzo-text); font-family: var(--mzo-font); }
+        html[data-mzo-theme] .text-gray-800, html[data-mzo-theme] .text-gray-700 { color: var(--mzo-text) !important; }
+        html[data-mzo-theme] .text-gray-600, html[data-mzo-theme] .text-gray-500, html[data-mzo-theme] .text-gray-400 { color: var(--mzo-text-2) !important; }
+        html[data-mzo-theme] .text-emerald-600, html[data-mzo-theme] .text-emerald-700 { color: var(--mzo-ok); }
+        html[data-mzo-theme="light"] .text-blue-600 { color: #a16207 !important; }
+        html[data-mzo-theme="light"] .text-red-600, html[data-mzo-theme] .text-red-500 { color: var(--mzo-bad) !important; }
+        html[data-mzo-theme] input[type="checkbox"] { accent-color: var(--mzo-brand-solid); }
+        html[data-mzo-theme] .summary-card, html[data-mzo-theme] .table-container, html[data-mzo-theme] .modal-content {
+            background-color: var(--mzo-surface); color: var(--mzo-text); border: 1px solid var(--mzo-line); box-shadow: var(--mzo-shadow);
+        }
+        html[data-mzo-theme] .nested-card { background-color: var(--mzo-surface-2); }
+        html[data-mzo-theme] .toggle-btn.active-toggle-btn, html[data-mzo-theme] .modal-button { background-color: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+        html[data-mzo-theme] .modal-button:hover { background-color: var(--mzo-brand-solid); filter: brightness(1.1); }
+        html[data-mzo-theme] .toggle-btn.inactive-toggle-btn { background-color: var(--mzo-surface-2); color: var(--mzo-text-2); border: 1px solid var(--mzo-line); }
+        html[data-mzo-theme] .tab-button { color: var(--mzo-text-2); }
+        html[data-mzo-theme] .tab-button.active { color: var(--mzo-brand); border-bottom-color: var(--mzo-brand); }
+        html[data-mzo-theme] .tabs-container { border-bottom-color: var(--mzo-line); scrollbar-color: var(--mzo-line) var(--mzo-surface-2); }
+        html[data-mzo-theme] .tabs-container::-webkit-scrollbar-track { background: var(--mzo-surface-2); }
+        html[data-mzo-theme] .tabs-container::-webkit-scrollbar-thumb { background-color: var(--mzo-line); border-color: var(--mzo-surface-2); }
+        html[data-mzo-theme] table.bg-gray-800 { background-color: var(--mzo-surface); }
+        html[data-mzo-theme] .table-header-cell { background-color: var(--mzo-surface-2); color: var(--mzo-text-2); border-color: var(--mzo-line); }
+        html[data-mzo-theme] .table-data-cell { color: var(--mzo-text); border-color: var(--mzo-line); }
+        html[data-mzo-theme] tbody tr:nth-child(odd) { background-color: var(--mzo-surface); }
+        html[data-mzo-theme] tbody tr:nth-child(even) { background-color: var(--mzo-surface-2); }
+        html[data-mzo-theme] .above-mean { background-color: var(--mzo-bad-soft) !important; }
+        html[data-mzo-theme] .sorted-column { background-color: var(--mzo-brand-soft) !important; color: var(--mzo-brand) !important; }
+        html[data-mzo-theme] .sort-icon.asc { border-bottom-color: var(--mzo-text-2); }
+        html[data-mzo-theme] .sort-icon.desc { border-top-color: var(--mzo-text-2); }
+        html[data-mzo-theme] .spinner-container, html[data-mzo-theme] .modal-overlay { background-color: var(--mzo-overlay); }
+        html[data-mzo-theme] .spinner { border-color: var(--mzo-line); border-left-color: var(--mzo-brand-solid); }
+        html[data-mzo-theme] .modal-content h3 { color: var(--mzo-text); }
+        html[data-mzo-theme] .modal-content p { color: var(--mzo-text-2); }
     </style>
 </head>
 <body>
@@ -964,7 +996,13 @@
                 const { lowestDivision, lowestCCC } = getLowestClosureTimes(rawData);
                 document.getElementById('lowest-division-text').textContent = `Lowest Avg. Docket Closure Time (Div): ${lowestDivision.name} (${formatDuration(lowestDivision.time)})`;
                 document.getElementById('lowest-ccc-text').textContent = `Lowest Avg. Docket Closure Time (CCC): ${lowestCCC.name} (${formatDuration(lowestCCC.time)})`;
-                document.getElementById('lowest-closure-time-modal').classList.remove('hidden');
+                // Insight popup: at most once a day, not on every load.
+                let seenToday = false;
+                try { seenToday = localStorage.getItem('mzo_docket_kpi_notice_day') === new Date().toDateString(); } catch (_) {}
+                if (!seenToday) {
+                    document.getElementById('lowest-closure-time-modal').classList.remove('hidden');
+                    try { localStorage.setItem('mzo_docket_kpi_notice_day', new Date().toDateString()); } catch (_) {}
+                }
 
                 // Add event listener for modal OK button
                 document.getElementById('modal-ok-button').addEventListener('click', () => {

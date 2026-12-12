@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-mzo-ui>
 <head>
   <meta charset="UTF-8" />
   <script src="/mzo_errors.js"></script>
@@ -386,6 +386,24 @@
         font-size: 0.85rem;
       }
     }
+
+    /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens. */
+    html[data-mzo-theme] body { background: var(--mzo-bg); color: var(--mzo-text); font-family: var(--mzo-font); }
+    html[data-mzo-theme] .header { background: var(--mzo-surface); border-bottom-color: var(--mzo-line); box-shadow: var(--mzo-shadow); }
+    html[data-mzo-theme] .header h1 { background: none; -webkit-text-fill-color: currentColor; color: var(--mzo-text); }
+    html[data-mzo-theme] .header p, html[data-mzo-theme] .stat-label { color: var(--mzo-text-2); }
+    html[data-mzo-theme] .filter-card, html[data-mzo-theme] .stat-card { background: var(--mzo-surface); border-color: var(--mzo-line); box-shadow: var(--mzo-shadow); }
+    html[data-mzo-theme] .filter-card select { background-color: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line); }
+    html[data-mzo-theme] .filter-card select:focus { border-color: var(--mzo-brand); }
+    html[data-mzo-theme] .filter-card select:disabled { background-color: var(--mzo-surface-2); color: var(--mzo-text-2); }
+    html[data-mzo-theme] .stat-value { color: var(--mzo-text); }
+    html[data-mzo-theme] .ccc-details { background: var(--mzo-surface-2); border-color: var(--mzo-line); }
+    html[data-mzo-theme] .ccc-details h4 { color: var(--mzo-text-2); }
+    html[data-mzo-theme] .ccc-tag { background: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line); }
+    html[data-mzo-theme] .ccc-tag:hover { background: var(--mzo-brand-soft); color: var(--mzo-brand); border-color: var(--mzo-brand); }
+    html[data-mzo-theme] .loading { color: var(--mzo-text-2); }
+    html[data-mzo-theme] .loading::after { border-color: var(--mzo-line); border-top-color: var(--mzo-brand); }
+    html[data-mzo-theme] .error { background: var(--mzo-bad-soft); color: var(--mzo-bad); border-color: var(--mzo-bad); }
   </style>
 </head>
 <body>

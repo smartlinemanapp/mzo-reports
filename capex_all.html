@@ -50,7 +50,7 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: var(--mzo-font, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif);
         }
 
         body {
@@ -864,6 +864,48 @@
             background: #4a6d8a;
             transform: translateY(-2px);
         }
+
+        /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens. */
+        html[data-mzo-theme] {
+            --primary-color: var(--mzo-brand-solid);
+            --secondary-color: var(--mzo-brand);
+            --light-bg: var(--mzo-surface-2);
+            --dark-bg: var(--mzo-bg);
+            --text-color: var(--mzo-text);
+            --border-color: var(--mzo-line);
+            --card-bg: var(--mzo-surface);
+            --table-header-bg: var(--mzo-surface-2);
+            --table-row-even-bg: transparent;
+            --hover-bg: var(--mzo-surface-2);
+            --total-row-bg: var(--mzo-surface-2);
+            --warning-bg: var(--mzo-warn-soft);
+            --warning-text: var(--mzo-warn);
+        }
+        html[data-mzo-theme] body { background-color: var(--mzo-bg); color: var(--mzo-text); }
+        html[data-mzo-theme] .header { background-color: var(--mzo-surface); color: var(--mzo-text); border: 1px solid var(--mzo-line); box-shadow: var(--mzo-shadow); }
+        html[data-mzo-theme] .header p { color: var(--mzo-text-2) !important; }
+        html[data-mzo-theme] .filters-container, html[data-mzo-theme] .age-filter-container, html[data-mzo-theme] .card,
+        html[data-mzo-theme] .tab-container, html[data-mzo-theme] #totalCapexCard { border: 1px solid var(--mzo-line); box-shadow: var(--mzo-shadow); }
+        html[data-mzo-theme] .card-header { color: var(--mzo-on-brand); }
+        /* Yellow >12M card: dark text (the ID rule above made it white, unreadable). */
+        html[data-mzo-theme] #totalCapexCard .slab-12m .total-label { color: rgba(0, 0, 0, 0.8); }
+        html[data-mzo-theme] #totalCapexCard .slab-12m .total-value { color: #000; text-shadow: none; }
+        /* Tile and button colours darkened just enough for white text to pass 4.5:1. */
+        html[data-mzo-theme] #totalCapexCard .total-label { color: #fff; }
+        html[data-mzo-theme] .total-item.slab-18m { background-color: #a94700; }
+        html[data-mzo-theme] #resetFilters { background-color: #a94700; color: #fff; }
+        html[data-mzo-theme] #resetFilters:hover { background-color: #c0392b; }
+        html[data-mzo-theme] th { color: var(--mzo-text-2); }
+        html[data-mzo-theme] th.sortable:hover { background-color: var(--mzo-line); color: var(--mzo-text); }
+        html[data-mzo-theme] th.sorted-asc .sort-icon.asc, html[data-mzo-theme] th.sorted-desc .sort-icon.desc { color: var(--mzo-brand); }
+        html[data-mzo-theme] .tab-button.active { background-color: var(--mzo-brand-soft); }
+        html[data-mzo-theme] .loading-overlay, html[data-mzo-theme] .summary-modal-overlay { background-color: var(--mzo-overlay); }
+        html[data-mzo-theme] .summary-value { color: var(--mzo-warn); }
+        html[data-mzo-theme] .download-icon { color: var(--mzo-ok); }
+        html[data-mzo-theme] .pagination-controls button { background-color: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+        html[data-mzo-theme] .pagination-controls button:disabled, html[data-mzo-theme] button:disabled { background-color: var(--mzo-surface-2); color: var(--mzo-text-2); }
+        html[data-mzo-theme] .division-buttons .btn-division { background-color: var(--mzo-surface); color: var(--mzo-brand); border-color: var(--mzo-brand); }
+        html[data-mzo-theme] .division-buttons .btn-division.active { background-color: var(--mzo-brand-solid); color: var(--mzo-on-brand); border-color: var(--mzo-brand-solid); }
     </style>
 </head>
 
@@ -1453,7 +1495,13 @@
                 updateTables();
                 updateCapexTotal();
                 showTab('divisionTab');
-                showSummaryModal(); // Show highlights modal on load
+                // Highlights modal: at most once a day on load.
+                let capexSeenToday = false;
+                try { capexSeenToday = localStorage.getItem('mzo_capex_notice_day') === new Date().toDateString(); } catch (_) {}
+                if (!capexSeenToday) {
+                    showSummaryModal();
+                    try { localStorage.setItem('mzo_capex_notice_day', new Date().toDateString()); } catch (_) {}
+                }
 
                 // Initialize sort icons
                 Object.keys(sortStates).forEach(tableId => updateSortIcons(tableId));

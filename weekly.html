@@ -128,6 +128,26 @@
       .container.mt-4 > .row,
       .container.mt-4 > div > .row.mt-4 { margin-left: -8px; margin-right: -8px; }
     }
+
+    /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens. */
+    html[data-mzo-theme] body, html[data-mzo-theme] body.bg-light { background-color: var(--mzo-bg) !important; color: var(--mzo-text); font-family: var(--mzo-font); }
+    html[data-mzo-theme] .card { --bs-card-bg: var(--mzo-surface); --bs-card-border-color: var(--mzo-line); --bs-card-color: var(--mzo-text); box-shadow: var(--mzo-shadow) !important; }
+    html[data-mzo-theme] .card-header.text-white { background-color: var(--mzo-surface-2) !important; color: var(--mzo-text) !important; border-bottom: 1px solid var(--mzo-line); font-weight: 600; }
+    html[data-mzo-theme] .card-header.bg-primary { border-top: 3px solid var(--mzo-brand); }
+    html[data-mzo-theme] .card-header.bg-success { border-top: 3px solid var(--mzo-ok); }
+    html[data-mzo-theme] .card-header.bg-info { border-top: 3px solid var(--mzo-info); }
+    html[data-mzo-theme] .table-primary, html[data-mzo-theme] .table-secondary {
+      --bs-table-color: var(--mzo-text); --bs-table-border-color: var(--mzo-line);
+      --bs-table-striped-color: var(--mzo-text); --bs-table-hover-color: var(--mzo-text); --bs-table-active-color: var(--mzo-text);
+    }
+    html[data-mzo-theme] .table-primary { --bs-table-bg: var(--mzo-brand-soft); --bs-table-hover-bg: var(--mzo-brand-soft); --bs-table-striped-bg: var(--mzo-brand-soft); --bs-table-active-bg: var(--mzo-brand-soft); }
+    html[data-mzo-theme] .table-secondary { --bs-table-bg: var(--mzo-surface-2); --bs-table-hover-bg: var(--mzo-surface-2); --bs-table-striped-bg: var(--mzo-surface-2); --bs-table-active-bg: var(--mzo-surface-2); }
+    html[data-mzo-theme] .date-row, html[data-mzo-theme] .date-row > td { background-color: var(--mzo-surface) !important; }
+    html[data-mzo-theme] .metric-label { color: var(--mzo-text-2); }
+    html[data-mzo-theme] .metric-value[style*="color:red"], html[data-mzo-theme] #chartjs-tooltip td[style*="color:red"] { color: var(--mzo-bad) !important; }
+    html[data-mzo-theme] .metric-value[style*="color:green"] { color: var(--mzo-ok) !important; }
+    html[data-mzo-theme] .metric-value[style*="color:black"] { color: var(--mzo-text) !important; }
+    html[data-mzo-theme] #chartjs-tooltip { background: var(--mzo-surface) !important; color: var(--mzo-text); border-color: var(--mzo-line) !important; }
   </style>
 </head>
 
@@ -422,6 +442,8 @@
       if (typeof Chart === 'undefined') { setTimeout(renderBacklogChart, 100); return; }
       const chartData = getBacklogChartData();
       if (window.backlogChartInstance) window.backlogChartInstance.destroy();
+      // Chart.js loads late here, so apply the theme's text/grid colours now.
+      if (window.MzoTheme) window.MzoTheme.applyChartDefaults();
       const ctx = document.getElementById('backlogChart').getContext('2d');
       window.backlogChartInstance = new Chart(ctx, {
         type: 'bar',
@@ -522,6 +544,7 @@
       });
     });
 
+    if (window.MzoTheme) window.MzoTheme.onChange(() => { if (window.backlogChartInstance) renderBacklogChart(); });
     initWeeklyDashboard();
   </script>
 </body>

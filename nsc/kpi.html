@@ -11,6 +11,34 @@
   <script src="../mzo_data_hub.js?v=38"></script>
   <script src="../mzo_scope.js?v=4"></script>
   <script src="../mzo_presets_hub.js"></script>
+  <style>
+    /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). styles.css colours -> --mzo-* tokens. */
+    html[data-mzo-theme] body {
+      --bg-color: var(--mzo-bg);
+      --surface-color: var(--mzo-surface);
+      --primary-color: var(--mzo-brand);
+      --primary-variant: var(--mzo-brand);
+      --secondary-color: var(--mzo-ok);
+      --text-primary: var(--mzo-text);
+      --text-secondary: var(--mzo-text-2);
+      --border-color: var(--mzo-line);
+      --hover-bg: var(--mzo-surface-2);
+      --card-shadow: var(--mzo-shadow);
+      font-family: var(--mzo-font);
+    }
+    html[data-mzo-theme] .kpi-page .kpi-header { background: var(--mzo-surface); }
+    html[data-mzo-theme] .kpi-table thead, html[data-mzo-theme] .kpi-page .kpi-table thead { background-color: var(--mzo-surface-2); }
+    html[data-mzo-theme] .checkbox-item.active { background-color: var(--mzo-brand-solid); border-color: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+    html[data-mzo-theme] .checkbox-item.active label { color: var(--mzo-on-brand); }
+    html[data-mzo-theme] .kpi-icon-btn, html[data-mzo-theme] .kpi-icon-btn:hover { background-color: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+    html[data-mzo-theme] .modal { background-color: var(--mzo-overlay); }
+    html[data-mzo-theme] .rank-number { color: var(--mzo-text-2); }
+    /* Phone: width 100% + padding made the page 20px wider than the screen. */
+    .kpi-page .container { box-sizing: border-box; }
+    @media (max-width: 600px) {
+      html[data-mzo-theme] .kpi-page .kpi-table thead { background-color: var(--mzo-surface-2); }
+    }
+  </style>
 </head>
 <body class="kpi-page">
   <header class="header kpi-header">

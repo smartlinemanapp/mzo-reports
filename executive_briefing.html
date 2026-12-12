@@ -6,8 +6,6 @@
   <script src="/mzo_errors.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>1-Click Executive Briefing | MZO Reports</title>
-  <!-- Google Fonts: Inter -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <script src="mzo_scope.js?v=2"></script>
@@ -534,6 +532,32 @@
         justify-content: center;
       }
     }
+
+    /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens.
+       Scoped to html[data-mzo-theme], so it also wins over body.light-theme. */
+    html[data-mzo-theme] body {
+      --bg-dark: var(--mzo-bg);
+      --bg-card: var(--mzo-surface);
+      --bg-card-hover: var(--mzo-surface-2);
+      --text-main: var(--mzo-text);
+      --text-muted: var(--mzo-text-2);
+      --border-color: var(--mzo-line);
+      --accent-primary: var(--mzo-brand-solid);
+      --accent-secondary: var(--mzo-info);
+      --critical-color: var(--mzo-bad);
+      --critical-bg: var(--mzo-bad-soft);
+      --high-color: #fb923c;
+      --high-bg: rgba(251, 146, 60, 0.13);
+      --watch-color: var(--mzo-warn);
+      --watch-bg: var(--mzo-warn-soft);
+    }
+    html[data-mzo-theme="light"] body { --high-color: #c2410c; --high-bg: #fff7ed; }
+    html[data-mzo-theme] .table-header-bar { background: var(--mzo-surface-2); }
+    html[data-mzo-theme] .briefing-table th { background: var(--mzo-surface-2); color: var(--mzo-text-2); }
+    html[data-mzo-theme] .btn-view-link { background: var(--mzo-brand-soft); color: var(--mzo-brand); border-color: var(--mzo-line); }
+    html[data-mzo-theme] .btn-view-link:hover { background: var(--mzo-brand-solid); color: var(--mzo-on-brand); border-color: var(--mzo-brand-solid); }
+    html[data-mzo-theme] .spinner { border-top-color: var(--mzo-brand-solid); }
+    html[data-mzo-theme] .scope-select option { background: var(--mzo-surface); color: var(--mzo-text); }
   </style>
 </head>
 
@@ -644,8 +668,14 @@
 
       document.getElementById('btnThemeToggle')?.addEventListener('click', () => {
         const isLight = document.body.classList.toggle('light-theme');
+        // Note: this writes the app-wide theme key (same one the home toggle uses).
         localStorage.setItem('theme', isLight ? 'light' : 'dark');
         updateThemeIcon(isLight);
+        // Shared theme: repaint this page now (other open pages follow via the storage event).
+        const t = isLight ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-mzo-theme', t);
+        document.documentElement.setAttribute('data-bs-theme', t);
+        document.documentElement.style.colorScheme = t;
       });
 
       // Division scope selector
@@ -692,7 +722,7 @@
           if (contentEl) {
             contentEl.innerHTML = `
               <div class="loading-state">
-                <i class="fas fa-triangle-exclamation" style="font-size: 30px; color: #ef4444; margin-bottom: 10px;"></i>
+                <i class="fas fa-triangle-exclamation" style="font-size: 30px; color: var(--critical-color, #ef4444); margin-bottom: 10px;"></i>
                 <p>Failed to load executive briefing data.</p>
                 <button type="button" class="btn-action-primary" style="margin-top: 12px;" onclick="location.reload()">Retry</button>
               </div>

@@ -735,6 +735,37 @@
       th { font-size: 9px; padding: 5px 4px; }
       td { font-size: 10px; padding: 3px 4px; }
     }
+
+    /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens. */
+    html[data-mzo-theme] {
+      --bg-color: var(--mzo-bg);
+      --surface-color: var(--mzo-surface);
+      --primary-color: var(--mzo-brand-solid);
+      --primary-variant: var(--mzo-brand-solid);
+      --secondary-color: var(--mzo-ok);
+      --accent-color: var(--mzo-warn);
+      --success-color: var(--mzo-ok);
+      --text-primary: var(--mzo-text);
+      --text-secondary: var(--mzo-text-2);
+      --border-color: var(--mzo-line);
+      --border-light: var(--mzo-line);
+      --hover-bg: var(--mzo-surface-2);
+    }
+    html[data-mzo-theme] body { font-family: var(--mzo-font); }
+    /* Text in the brand colour uses the readable brand token (filled buttons keep brand-solid). */
+    html[data-mzo-theme] .header h1, html[data-mzo-theme] .date-badge, html[data-mzo-theme] .average-card.kpi-blue .value,
+    html[data-mzo-theme] .field-group-title, html[data-mzo-theme] .kpi-block h5, html[data-mzo-theme] .modal-header h3,
+    html[data-mzo-theme] th.sorted-asc::after, html[data-mzo-theme] th.sorted-desc::after { color: var(--mzo-brand); }
+    html[data-mzo-theme] .date-badge { background: var(--mzo-brand-soft); }
+    html[data-mzo-theme] .btn-small:not(.btn-solid):not(.btn-secondary-solid) { color: var(--mzo-brand); border-color: var(--mzo-brand); }
+    html[data-mzo-theme] .btn-small:hover { background-color: var(--mzo-brand-solid); color: var(--mzo-on-brand); border-color: var(--mzo-brand-solid); }
+    html[data-mzo-theme] .btn-secondary-solid { background-color: var(--mzo-brand-solid); border-color: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+    html[data-mzo-theme] .drawer-header, html[data-mzo-theme] thead, html[data-mzo-theme] th, html[data-mzo-theme] tfoot tr,
+    html[data-mzo-theme] .modal-header, html[data-mzo-theme] .pagination-controls { background: var(--mzo-surface-2); }
+    html[data-mzo-theme] th.sortable:hover { background: var(--mzo-line); }
+    html[data-mzo-theme] td { color: var(--mzo-text); }
+    html[data-mzo-theme] .card-table-wrap > div[style*="#f8fafc"] { background: var(--mzo-surface-2) !important; }
+    html[data-mzo-theme] .modal, html[data-mzo-theme] .drawer-overlay, html[data-mzo-theme] .spinner-overlay { background: var(--mzo-overlay); }
   </style>
 </head>
 <body>

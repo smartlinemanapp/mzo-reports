@@ -1,6 +1,6 @@
 {
-  "version": "2.70.9",
-  "cache": "mzo-reports-cache-v324",
+  "version": "2.71.0",
+  "cache": "mzo-reports-cache-v325",
   "force_update": true,
-  "message": "New Upload Data page: add a CSV or Excel file and the app finds the right report. Cleaner Pending MC page. New ICDS card on Pending NSC. Also faster first sign-in and phone fixes for Loss and Weekly reports"
+  "message": "Cleaner reports: one Dark/Light theme on Pending NSC, Disconnection, Losses, Pending MC, Withheld, Defective Meter, BharatNet, JJM, PMGSY, Solar, WRIDD, Manpower, Media, Important Sheets and PRT Oil; a Needs-action strip on key reports; Defective Meter now shows only your office; your office standing on the home screen."
 }

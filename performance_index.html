@@ -5,8 +5,6 @@
   <script src="/mzo_errors.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Performance Index | Malda Zone</title>
-  <!-- Google Fonts Inter -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
@@ -722,6 +720,38 @@
       color: var(--text-muted);
       font-size: 14px;
     }
+
+    /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page variables -> --mzo-* tokens.
+       Beats both :root and the page's own .dark-theme block (same 'theme' key). */
+    html[data-mzo-theme], html[data-mzo-theme] body {
+      --bg: var(--mzo-bg);
+      --card-bg: var(--mzo-surface);
+      --card-border: var(--mzo-line);
+      --text: var(--mzo-text);
+      --text-muted: var(--mzo-text-2);
+      --line: var(--mzo-line);
+      --primary: var(--mzo-brand);
+      --primary-hover: var(--mzo-brand);
+      --primary-light: var(--mzo-brand-soft);
+      --success: var(--mzo-ok);
+      --success-light: var(--mzo-ok-soft);
+      --danger: var(--mzo-bad);
+      --danger-light: var(--mzo-bad-soft);
+      --warning: var(--mzo-warn);
+      --warning-light: var(--mzo-warn-soft);
+      --silver: var(--mzo-text-2);
+      --silver-bg: var(--mzo-surface-2);
+      --table-stripe: var(--mzo-surface-2);
+      --shadow-sm: var(--mzo-shadow);
+    }
+    html[data-mzo-theme] body { font-family: var(--mzo-font); }
+    html[data-mzo-theme="light"] .rank-1 { color: #92400e; }
+    html[data-mzo-theme="light"] .rank-3 { color: #9a3412; }
+    html[data-mzo-theme] .podium-icon-wrap.division { background: var(--mzo-brand-soft); color: var(--mzo-brand); }
+    html[data-mzo-theme] .btn-action.btn-primary, html[data-mzo-theme] .btn-action.btn-primary:hover,
+    html[data-mzo-theme] .btn-view:hover { background: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+    html[data-mzo-theme] .calc-bar-fill, html[data-mzo-theme] .breakdown-bar-fill { background: var(--mzo-brand-solid); }
+    html[data-mzo-theme] .modal-overlay { background: var(--mzo-overlay); }
   </style>
 </head>
 <body>

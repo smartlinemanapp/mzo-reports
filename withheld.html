@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-mzo-ui>
 
 <head>
   <meta charset="UTF-8">
@@ -179,6 +179,18 @@
             background-color: #f8fafc;
             border-top: 2px solid #e2e8f0;
         }
+
+        /* Phone: let the main column shrink so wide tables scroll inside their box. */
+        #mainContent { min-width: 0; }
+        /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens. */
+        html[data-mzo-theme] body { background-color: var(--mzo-bg); color: var(--mzo-text); font-family: var(--mzo-font); }
+        html[data-mzo-theme] .card, html[data-mzo-theme] .modal-content, html[data-mzo-theme] .stat-card, html[data-mzo-theme] #reasonFilterList, html[data-mzo-theme] .checkmark { background: var(--mzo-surface); border-color: var(--mzo-line); color: var(--mzo-text); }
+        html[data-mzo-theme] .stat-card:hover { border-color: var(--mzo-text-2); }
+        html[data-mzo-theme] .checkbox-container, html[data-mzo-theme] .reason-option:hover, html[data-mzo-theme] .sticky-total { background-color: var(--mzo-surface-2); }
+        html[data-mzo-theme] .checkbox-container:hover { background-color: var(--mzo-line); border-color: var(--mzo-line); }
+        html[data-mzo-theme] .checkbox-container input:checked + .checkmark { background-color: var(--mzo-brand-solid); border-color: var(--mzo-brand-solid); }
+        html[data-mzo-theme] .modal-overlay { background-color: var(--mzo-overlay); }
+        html[data-mzo-theme] .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--mzo-line); }
     </style>
 </head>
 
@@ -813,7 +825,12 @@
                 loadingOverlay.classList.add('opacity-0');
                 setTimeout(() => {
                     loadingOverlay.style.display = 'none';
-                    attentionModal.classList.add('open');
+                    let seenToday = false;
+                    try { seenToday = localStorage.getItem('mzo_withheld_notice_day') === new Date().toDateString(); } catch (_) {}
+                    if (!seenToday) {
+                        attentionModal.classList.add('open');
+                        try { localStorage.setItem('mzo_withheld_notice_day', new Date().toDateString()); } catch (_) {}
+                    }
                 }, 300);
 
                 // Listeners for remaining filters

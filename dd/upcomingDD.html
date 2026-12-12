@@ -8,7 +8,6 @@
   <title>Upcoming DD Consumers - MZO Reports</title>
 
   <!-- Google Fonts & FontAwesome -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 
   <!-- PapaParse & Chart.js -->
@@ -684,6 +683,59 @@
       .table-container { max-height: calc(100vh - 260px); }
       th, td { padding: 6px 6px; font-size: 10px; }
     }
+
+    /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens. */
+    html[data-mzo-theme] {
+      --primary-color: var(--mzo-brand);
+      --primary-hover: var(--mzo-brand);
+      --bg-dark: var(--mzo-bg);
+      --card-bg-dark: var(--mzo-surface);
+      --border-dark: var(--mzo-line);
+      --text-primary: var(--mzo-text);
+      --text-secondary: var(--mzo-text-2);
+      --success-color: var(--mzo-ok);
+      --danger-color: var(--mzo-bad);
+      --warning-color: var(--mzo-warn);
+      --info-color: var(--mzo-info);
+      --ud-purple: #c084fc;
+    }
+    html[data-mzo-theme="light"] { --ud-purple: #7e22ce; }
+    html[data-mzo-theme] body { font-family: var(--mzo-font); }
+    html[data-mzo-theme] .header { background: var(--mzo-surface); color: var(--mzo-text); border-bottom: 1px solid var(--mzo-line); box-shadow: var(--mzo-shadow); }
+    html[data-mzo-theme] .header-title-box h1 { background: none; -webkit-text-fill-color: currentColor; color: var(--mzo-text); }
+    html[data-mzo-theme] .header-title-box h1 i { color: var(--mzo-brand); }
+    html[data-mzo-theme] .sync-badge, html[data-mzo-theme] .date-badge, html[data-mzo-theme] .osd-badge { background: var(--mzo-surface-2); }
+    html[data-mzo-theme] .sync-badge { color: var(--mzo-info); }
+    html[data-mzo-theme] .date-badge { color: var(--mzo-warn); }
+    html[data-mzo-theme] .osd-badge { color: var(--mzo-ok); }
+    html[data-mzo-theme] .kpi-card, html[data-mzo-theme] .control-panel, html[data-mzo-theme] .table-container, html[data-mzo-theme] .chart-card { box-shadow: var(--mzo-shadow); }
+    html[data-mzo-theme] .kpi-card.active-kpi, html[data-mzo-theme] .view-tab.active { background: var(--mzo-brand-soft); }
+    html[data-mzo-theme] .view-tab.active { color: var(--mzo-brand); border-bottom-color: var(--mzo-brand); }
+    html[data-mzo-theme] .view-tab:hover { background: var(--mzo-surface-2); }
+    html[data-mzo-theme] .filter-group select, html[data-mzo-theme] .filter-group input { background-color: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line); }
+    html[data-mzo-theme] .btn-small { background: var(--mzo-surface-2); color: var(--mzo-text); border-color: var(--mzo-line); }
+    html[data-mzo-theme] .btn-small:hover { background: var(--mzo-brand-solid); border-color: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+    html[data-mzo-theme] .btn-success { color: var(--mzo-ok); border-color: var(--mzo-ok); }
+    html[data-mzo-theme] th { background: var(--mzo-surface-2); color: var(--mzo-text-2); }
+    html[data-mzo-theme] tr:hover { background-color: var(--mzo-surface-2); }
+    html[data-mzo-theme] .badge-overdue { background: var(--mzo-bad-soft); color: var(--mzo-bad); border-color: var(--mzo-bad); }
+    html[data-mzo-theme] .badge-today { background: var(--mzo-warn-soft); color: var(--mzo-warn); border-color: var(--mzo-warn); }
+    html[data-mzo-theme] .badge-7d { background: var(--mzo-info-soft); color: var(--mzo-info); border-color: var(--mzo-info); }
+    html[data-mzo-theme] .badge-15d { background: var(--mzo-brand-soft); color: var(--mzo-brand); border-color: var(--mzo-brand); }
+    html[data-mzo-theme] .badge-30d { background: var(--mzo-surface-2); color: var(--ud-purple); border-color: var(--ud-purple); }
+    html[data-mzo-theme] .badge-cleared { background: var(--mzo-ok-soft); color: var(--mzo-ok); border-color: var(--mzo-ok); }
+    html[data-mzo-theme] .modal, html[data-mzo-theme] .loading-overlay { background: var(--mzo-overlay); color: var(--mzo-text); }
+    html[data-mzo-theme] .modal-content, html[data-mzo-theme] .pagination-bar { background: var(--mzo-surface); color: var(--mzo-text); }
+    html[data-mzo-theme] .modal-header, html[data-mzo-theme] .consumer-summary-box, html[data-mzo-theme] .timeline-card { background: var(--mzo-surface-2); }
+    html[data-mzo-theme] .spinner { border-color: var(--mzo-line); border-left-color: var(--mzo-brand-solid); }
+    /* Inline colours written by the page script (tuned for dark only). */
+    html[data-mzo-theme] [style*="color:#60a5fa"], html[data-mzo-theme] [style*="color:#3b82f6"] { color: var(--mzo-brand) !important; }
+    html[data-mzo-theme] [style*="color:#fbbf24"] { color: var(--mzo-warn) !important; }
+    html[data-mzo-theme] [style*="color:#34d399"], html[data-mzo-theme] [style*="color:#10b981"] { color: var(--mzo-ok) !important; }
+    html[data-mzo-theme] [style*="color:#f87171"], html[data-mzo-theme] [style*="color:#ef4444"] { color: var(--mzo-bad) !important; }
+    html[data-mzo-theme] [style*="color:#22d3ee"] { color: var(--mzo-info) !important; }
+    html[data-mzo-theme] [style*="color:#c084fc"] { color: var(--ud-purple) !important; }
+    html[data-mzo-theme] [style*="background:rgba(255,255,255,0.1)"] { background: var(--mzo-surface-2) !important; }
   </style>
 </head>
 
@@ -1637,6 +1689,12 @@
       });
     }
 
+    // Shared theme colour for charts (falls back to the old dark value).
+    function udToken(name, fallback) {
+      return (window.MzoTheme && window.MzoTheme.token(name)) || fallback;
+    }
+    if (window.MzoTheme) window.MzoTheme.onChange(() => { try { if (chartDivnOsd) renderVisualCharts(); } catch (_) {} });
+
     // --- TAB 5: Render Visual Charts ---
     function renderVisualCharts() {
       // 1. Division Bar Chart
@@ -1673,8 +1731,8 @@
             tooltip: { callbacks: { label: ctx => `${ctx.raw} Lakhs` } }
           },
           scales: {
-            y: { grid: { color: 'rgba(255,255,255,0.08)' }, ticks: { color: '#94a3b8' } },
-            x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+            y: { grid: { color: udToken('--mzo-chart-grid', 'rgba(255,255,255,0.08)') }, ticks: { color: udToken('--mzo-text-2', '#94a3b8') } },
+            x: { grid: { display: false }, ticks: { color: udToken('--mzo-text-2', '#94a3b8') } }
           }
         }
       });
@@ -1705,7 +1763,7 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: 'right', labels: { color: '#94a3b8', font: { size: 11 } } }
+            legend: { position: 'right', labels: { color: udToken('--mzo-text-2', '#94a3b8'), font: { size: 11 } } }
           }
         }
       });

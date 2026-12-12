@@ -1,0 +1,123 @@
+'use strict';
+// Tests for mzo_standing.js (desktop home "How you stand" panel).
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const root = path.join(__dirname, '..');
+const S = require(path.join(root, 'mzo_standing.js'));
+
+// mzo_scope.js is a browser script; give it a minimal window/document.
+const sandbox = { window: {}, document: { readyState: 'complete', getElementById: () => null, querySelector: () => null }, localStorage: { getItem: () => null }, console };
+sandbox.window = sandbox;
+vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync(path.join(root, 'mzo_scope.js'), 'utf8'), sandbox);
+const Scope = sandbox.MzoScope;
+assert.ok(Scope && Scope.parentOfCcc, 'MzoScope loaded');
+
+// Ranking: ties share a rank; "high" means bigger is better.
+assert.deepStrictEqual(S.rankOf(5, [5, 3, 9, null], 'low'), { rank: 2, of: 3 });
+assert.deepStrictEqual(S.rankOf(3, [3, 3, 9], 'low'), { rank: 1, of: 3 });
+assert.deepStrictEqual(S.rankOf(9, [3, 3, 9], 'low'), { rank: 3, of: 3 });
+assert.deepStrictEqual(S.rankOf(90, [80, 90, 95], 'high'), { rank: 2, of: 3 });
+assert.strictEqual(S.rankOf(null, [1, 2], 'low'), null);
+assert.strictEqual(S.tone({ rank: 1, of: 7 }), 'good');
+assert.strictEqual(S.tone({ rank: 4, of: 7 }), 'mid');
+assert.strictEqual(S.tone({ rank: 7, of: 7 }), 'bad');
+assert.strictEqual(S.tone({ rank: 1, of: 2 }), 'neutral');
+assert.deepStrictEqual([1, 2, 3, 4, 11, 12, 13, 21, 22].map(S.ordinal), ['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd']);
+assert.strictEqual(S.fmt(25000000, 'money'), '₹2.50 Cr');
+assert.strictEqual(S.fmt(350000, 'money'), '₹3.5 L');
+assert.strictEqual(S.fmt(99.98, 'pct'), '99.98%');
+assert.strictEqual(S.fmt(1995, 'count'), '1,995');
+
+// Fixture rows (no personal data).
+const nsc = [
+  { APPL_NO: 'A1', SUPP_OFF: 'Fulbari', CCC_CODE: '6611108' },
+  { APPL_NO: 'A1', SUPP_OFF: 'Fulbari', CCC_CODE: '6611108' }, // duplicate counted once
+  { APPL_NO: 'A2', SUPP_OFF: 'Fulbari', CCC_CODE: '6611108' },
+  { APPL_NO: 'A3', SUPP_OFF: 'Manikchak', CCC_CODE: '6611101' },
+  { APPL_NO: 'A4', SUPP_OFF: 'Itahar', CCC_CODE: '6621101' },
+  { APPL_NO: 'A5', SUPP_OFF: 'Chanchal', CCC_CODE: '' }
+];
+const loss = [
+  { CCC: 'Fulbari', 'CUM. AT&C LOSS': '30.0', 'COLL. EFF.': '90', MONTH: '10', YEAR: '2026' },
+  { CCC: 'Mathurapur', 'CUM. AT&C LOSS': '20.0', 'COLL. EFF.': '95', MONTH: '10', YEAR: '2026' },
+  { CCC: 'Fulbari', 'CUM. AT&C LOSS': '99', 'COLL. EFF.': '10', MONTH: '9', YEAR: '2026' }, // older month ignored
+  { CCC: 'Malda Div Total', 'CUM. AT&C LOSS': '25.0', 'COLL. EFF.': '92', MONTH: '10', YEAR: '2026' },
+  { CCC: 'Raiganj Div Total', 'CUM. AT&C LOSS': '18.0', 'COLL. EFF.': '96', MONTH: '10', YEAR: '2026' },
+  { CCC: 'Malda Region', 'CUM. AT&C LOSS': '24.0', 'COLL. EFF.': '93', MONTH: '10', YEAR: '2026' },
+  { CCC: 'U/Dinajpur Region', 'CUM. AT&C LOSS': '19.0', 'COLL. EFF.': '95', MONTH: '10', YEAR: '2026' },
+  { CCC: 'Malda Zone', 'CUM. AT&C LOSS': '21.5', 'COLL. EFF.': '94', MONTH: '10', YEAR: '2026', 'Update On': '30/11/2026' }
+];
+const capex = [
+  { 'Cost Centre': 'C1', 'Net Balance Value': '1,00,000' },
+  { 'Cost Centre': 'C2', 'Net Balance Value': '50000' },
+  { 'Cost Centre': 'C3', 'Net Balance Value': '25000' },
+  { 'Cost Centre': 'UNKNOWN', 'Net Balance Value': '5000' }
+];
+const costcenter = [
+  { 'Cost Cen_Code': 'C1', 'Unit Name': 'FULBARI CCC', 'Division Name': 'Malda Division' },
+  { 'Cost Cen_Code': 'C2', 'Unit Name': 'MALDA 33/11 KV SS', 'Division Name': 'Malda Division' },
+  { 'Cost Cen_Code': 'C3', 'Unit Name': 'ITAHAR CCC', 'Division Name': 'Raiganj Division' }
+];
+const defective = [
+  { CCC_CODE: '6611108', total: '4' }, { CCC_CODE: '6611108', total: '1' }, { CCC_CODE: '6621101', total: '2' },
+  { CCC_CODE: '3445102', total: '900' } // another zone's office
+];
+const loadext = [{ 'CCC CODE': '6611108' }, { 'CCC CODE': '6610000' }, { 'CCC CODE': '6611400' }, { 'CCC CODE': '3445102' }];
+const sources = { nsc, mc: [], loss, capex, costcenter, defective, loadext: null };
+const T = S._internals;
+const le = T.loadExtFigures(Scope, loadext);
+assert.strictEqual(le.zone, 3, 'other zone left out');
+assert.strictEqual(le.region.Malda, 3, 'region and division office rows count for Malda region');
+assert.strictEqual(le.division.Malda, 2, 'division office (6611400) counts for Malda division, region office does not');
+assert.strictEqual(le.ccc.Fulbari, 1);
+
+function card(cards, key) { return cards.find((c) => c.key === key); }
+
+// CCC login (Fulbari): peers are the CCCs of Malda division.
+const cccScope = { level: 'ccc', cccs: new Set(['Fulbari']), divisions: new Set(['Malda']), regions: new Set(['Malda']) };
+let cards = S.compute(Scope, cccScope, sources, {});
+assert.strictEqual(card(cards, 'nsc').value, 2, 'duplicate APPL_NO counted once');
+assert.strictEqual(card(cards, 'nsc').of, 9, 'ranked among the 9 Malda division CCCs');
+assert.strictEqual(card(cards, 'nsc').rank, 9, 'most pending in the division = last');
+assert.strictEqual(card(cards, 'atc').value, 30, 'latest month only');
+assert.strictEqual(card(cards, 'atc').rankText, '2nd of 2', 'only CCCs with a loss row are ranked');
+assert.strictEqual(card(cards, 'coll').rankText, '2nd of 2', 'higher collection efficiency is better');
+assert.strictEqual(card(cards, 'capex').value, 100000, 'CCC unit value');
+assert.strictEqual(card(cards, 'defective').value, 5);
+assert.strictEqual(card(cards, 'mc').value, 0, 'no MC rows = 0 pending');
+assert.strictEqual(card(cards, 'loadext').missing, true, 'not synced shows as missing');
+assert.strictEqual(card(cards, 'loadext').display, '—');
+
+// Division login (Malda): peers are all 7 divisions; values roll up.
+const divScope = { level: 'division', cccs: new Set(), divisions: new Set(['Malda']), regions: new Set(['Malda']) };
+cards = S.compute(Scope, divScope, sources, {});
+assert.strictEqual(card(cards, 'nsc').value, 3, 'Fulbari 2 + Manikchak 1');
+assert.strictEqual(card(cards, 'nsc').of, 7);
+assert.strictEqual(card(cards, 'capex').value, 150000, 'division includes substation units');
+assert.strictEqual(card(cards, 'atc').value, 25);
+assert.strictEqual(card(cards, 'atc').rankText, '2nd of 2');
+
+// Region login (Raiganj = U/Dinajpur in the loss sheet).
+const regScope = { level: 'region', cccs: new Set(), divisions: new Set(), regions: new Set(['Raiganj']) };
+cards = S.compute(Scope, regScope, sources, {});
+assert.strictEqual(card(cards, 'atc').value, 19);
+assert.strictEqual(card(cards, 'atc').rankText, '1st of 2');
+assert.strictEqual(card(cards, 'nsc').value, 1);
+
+// Admin / zone: totals plus best and worst division.
+cards = S.compute(Scope, { unscoped: true, level: 'zone' }, Object.assign({}, sources, { loadext }), {});
+assert.strictEqual(card(cards, 'nsc').value, 5, 'zone counts every unique application');
+assert.strictEqual(card(cards, 'capex').value, 175000, 'zone leaves out unmapped cost centres');
+assert.strictEqual(card(cards, 'defective').value, 7, 'other-zone meters left out of the zone total');
+assert.strictEqual(card(cards, 'loadext').value, 3, 'region-office rows count in the zone');
+assert.strictEqual(card(cards, 'atc').value, 21.5);
+assert.strictEqual(card(cards, 'atc').best, 'Raiganj');
+assert.strictEqual(card(cards, 'atc').worst, 'Malda');
+assert.strictEqual(card(cards, 'atc').asOn, '30/11/2026');
+assert.strictEqual(card(cards, 'nsc').rank, undefined, 'zone view has no rank');
+
+console.log('standing tests passed');

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-mzo-ui>
 
 <head>
   <meta charset="UTF-8">
@@ -352,6 +352,29 @@
                 gap: 4px;
             }
         }
+        /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens. */
+        html[data-mzo-theme] body { background-color: var(--mzo-bg); color: var(--mzo-text); font-family: var(--mzo-font); }
+        html[data-mzo-theme] h1 { color: var(--mzo-text); }
+        html[data-mzo-theme] p, html[data-mzo-theme] .link-card i, html[data-mzo-theme] .unbilled-form-grid label,
+        html[data-mzo-theme] .unbilled-manage-item .meta { color: var(--mzo-text-2); }
+        html[data-mzo-theme] .link-card, html[data-mzo-theme] .tree-content, html[data-mzo-theme] .unbilled-manage-card {
+            background-color: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line); box-shadow: var(--mzo-shadow);
+        }
+        html[data-mzo-theme] .link-card:hover { border-color: var(--mzo-text-2); }
+        html[data-mzo-theme] .tree-header.active { background-color: var(--mzo-surface-2); border-bottom-color: transparent; }
+        html[data-mzo-theme] .child-link { color: var(--mzo-text); border-top-color: var(--mzo-line); }
+        html[data-mzo-theme] .child-link:hover:not(.disabled) { background-color: var(--mzo-surface-2); color: var(--mzo-text); }
+        html[data-mzo-theme] .child-link.disabled { color: var(--mzo-text-2); background-color: var(--mzo-surface-2); }
+        html[data-mzo-theme] .download-button, html[data-mzo-theme] .btn-mini.secondary { background-color: var(--mzo-surface-2); color: var(--mzo-text); }
+        html[data-mzo-theme] .download-button:hover { background-color: var(--mzo-line); }
+        html[data-mzo-theme] .highlight-value { background-color: var(--mzo-ok-soft); color: var(--mzo-ok); }
+        html[data-mzo-theme] .manage-months-btn { background: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line); }
+        html[data-mzo-theme] .manage-months-btn:hover { background: var(--mzo-surface-2); }
+        html[data-mzo-theme] .unbilled-manage-overlay { background: var(--mzo-overlay); }
+        html[data-mzo-theme] .unbilled-manage-header, html[data-mzo-theme] .unbilled-manage-footer, html[data-mzo-theme] .unbilled-manage-item { border-color: var(--mzo-line); }
+        html[data-mzo-theme] .unbilled-form-grid input { background: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line); }
+        html[data-mzo-theme] .btn-mini.primary { background: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+        html[data-mzo-theme] .btn-mini.danger { background: var(--mzo-bad-soft); color: var(--mzo-bad); }
     </style>
 </head>
 

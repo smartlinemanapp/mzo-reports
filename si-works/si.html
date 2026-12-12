@@ -1358,6 +1358,59 @@
         flex-basis: 34%;
       }
     }
+    /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page variables -> --mzo-* tokens. */
+    html[data-mzo-theme] {
+      --primary-color: var(--mzo-brand-solid);
+      --primary-glow: var(--mzo-brand-soft);
+      --success-color: var(--mzo-ok);
+      --warning-color: var(--mzo-warn);
+      --danger-color: var(--mzo-bad);
+      --background-dark: var(--mzo-bg);
+      --card-bg: var(--mzo-surface);
+      --border-color: var(--mzo-line);
+      --text-main: var(--mzo-text);
+      --text-muted: var(--mzo-text-2);
+      --sidebar-bg: var(--mzo-surface-2);
+    }
+    html[data-mzo-theme] body { font-family: var(--mzo-font); }
+    html[data-mzo-theme] .navbar { background: var(--mzo-surface) !important; }
+    html[data-mzo-theme] .content-header-band { background: var(--mzo-bg); }
+    html[data-mzo-theme] .filter-btn-group, html[data-mzo-theme] .status-badge, html[data-mzo-theme] .stat-pill, html[data-mzo-theme] .progress-container, html[data-mzo-theme] .btn-back:hover,
+    html[data-mzo-theme] .pagination .page-link:hover, html[data-mzo-theme] .pagination .page-item.disabled .page-link, html[data-mzo-theme] .form-section, html[data-mzo-theme] .count-badge,
+    html[data-mzo-theme] .table-compact thead th, html[data-mzo-theme] .detail-row td { background: var(--mzo-surface-2) !important; }
+    html[data-mzo-theme] .detail-section-card, html[data-mzo-theme] .form-select, html[data-mzo-theme] .form-select:focus, html[data-mzo-theme] .search-wrapper .form-control, html[data-mzo-theme] .scheme-card,
+    html[data-mzo-theme] .scheme-card:hover, html[data-mzo-theme] .btn-back, html[data-mzo-theme] .overview-stat-card, html[data-mzo-theme] .overview-stat-card:hover, html[data-mzo-theme] .login-card .form-control,
+    html[data-mzo-theme] .si-icon-btn { background: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line); }
+    html[data-mzo-theme] .sidebar .collapsible-header { background: var(--mzo-surface); border-color: var(--mzo-line); }
+    html[data-mzo-theme] .sidebar .collapsible-header:hover { background: var(--mzo-brand-soft); color: var(--mzo-brand) !important; border-color: var(--mzo-brand); }
+    html[data-mzo-theme] .row-hover:hover { background: var(--mzo-surface-2) !important; }
+    html[data-mzo-theme] .row-hover.table-active, html[data-mzo-theme] .row-hover.table-active:hover { background: var(--mzo-brand-soft) !important; }
+    html[data-mzo-theme] .completed-row td { color: var(--mzo-ok) !important; }
+    html[data-mzo-theme] .completed-row.row-hover:hover, html[data-mzo-theme] .completed-row.table-active { background: var(--mzo-ok-soft) !important; }
+    html[data-mzo-theme] .detail-section-title, html[data-mzo-theme] .form-section-title, html[data-mzo-theme] .pagination .page-link:hover, html[data-mzo-theme] .btn-back:hover,
+    html[data-mzo-theme] [style*="color:var(--primary-color)"], html[data-mzo-theme] [style*="color: var(--primary-color)"], html[data-mzo-theme] [style*="color:#2563eb"] { color: var(--mzo-brand) !important; }
+    html[data-mzo-theme] .detail-section-title { border-bottom-color: var(--mzo-line); }
+    html[data-mzo-theme] .status-color-pending, html[data-mzo-theme] [style*="color:#b45309"] { color: var(--mzo-warn) !important; }
+    html[data-mzo-theme] .status-color-not-initiated, html[data-mzo-theme] [style*="color:#cbd5e1"] { color: var(--mzo-text-2) !important; }
+    html[data-mzo-theme] .status-color-not-started { color: var(--mzo-info); }
+    html[data-mzo-theme] .status-color-completed, html[data-mzo-theme] [style*="color:#047857"], html[data-mzo-theme] [style*="color:#059669"] { color: var(--mzo-ok) !important; }
+    html[data-mzo-theme="dark"] .status-color-in-progress, html[data-mzo-theme="dark"] [style*="color:#6d28d9"] { color: #c4b5fd !important; }
+    html[data-mzo-theme] [style*="background:#fff;"], html[data-mzo-theme] [style*="background: #fff;"] { background: var(--mzo-surface) !important; }
+    html[data-mzo-theme] [style*="background:#f1f5f9"], html[data-mzo-theme] [style*="background: #f8fafc"], html[data-mzo-theme] [style*="background:#f8fafc"] { background: var(--mzo-surface-2) !important; }
+    html[data-mzo-theme] [style*="solid #f1f5f9"] { border-bottom-color: var(--mzo-line) !important; }
+    html[data-mzo-theme] tr.data-overview-total, html[data-mzo-theme] tr.data-overview-total td { background: var(--mzo-surface-2) !important; }
+    html[data-mzo-theme] [style*="color:#d97706"] { color: var(--mzo-warn) !important; }
+    html[data-mzo-theme] #loadingOverlay { background: var(--mzo-overlay); }
+    html[data-mzo-theme] .spinner { border-color: var(--mzo-line); border-top-color: var(--mzo-brand); }
+    html[data-mzo-theme] .scheme-card::after { color: transparent; }
+    @media (max-width: 991.98px) {
+      html[data-mzo-theme] .sidebar { background: var(--mzo-surface); }
+      html[data-mzo-theme] .sidebar-overlay { background: var(--mzo-overlay); }
+      html[data-mzo-theme] .content-header-band { background: var(--mzo-bg); }
+      html[data-mzo-theme] .table-compact tr.data-overview-row { background: var(--mzo-surface); }
+      html[data-mzo-theme] .table-compact td:last-child, html[data-mzo-theme] .table-compact tr[style*="background:#f8fafc"], html[data-mzo-theme] .detail-wrapper.expanded { background: var(--mzo-surface-2) !important; }
+      html[data-mzo-theme] .table-compact tr[style*="background:#f8fafc"] td { border-bottom-color: var(--mzo-line) !important; }
+    }
   </style>
 </head>
 

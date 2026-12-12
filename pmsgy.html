@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-mzo-ui>
 <head>
   <meta charset="utf-8" />
   <script src="/mzo_errors.js"></script>
   <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
   <title>PM Surya Ghar | MZO</title>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="mzo_data_hub.js"></script>
@@ -140,6 +139,49 @@
       .detail { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
       .detail-card { width: calc(100% - 16px); margin: 0 8px; max-height: calc(100dvh - 140px - env(safe-area-inset-bottom, 0px)); border-radius: 16px; }
       .detail-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens. */
+    html[data-mzo-theme] { --text: var(--mzo-text); --muted: var(--mzo-text-2); --line: var(--mzo-line); --card: var(--mzo-surface); }
+    html[data-mzo-theme] body { background: var(--mzo-bg); font-family: var(--mzo-font); }
+    html[data-mzo-theme] .as-on { background: rgba(0, 0, 0, .22); }
+    html[data-mzo-theme] .filters select, html[data-mzo-theme] .search-box, html[data-mzo-theme] .excel-btn,
+    html[data-mzo-theme] .crumbs button, html[data-mzo-theme] .pills button { background: var(--mzo-surface); color: var(--mzo-text); }
+    html[data-mzo-theme] .pills button { color: var(--mzo-text-2); }
+    html[data-mzo-theme] .pills button.active { background: var(--mzo-brand-solid); color: var(--mzo-on-brand); border-color: var(--mzo-brand-solid); }
+    html[data-mzo-theme] .search-box input { color: var(--mzo-text); }
+    html[data-mzo-theme] .filters select:disabled, html[data-mzo-theme] .filters select.mzo-filter-locked { background: var(--mzo-surface-2); }
+    html[data-mzo-theme] .excel-btn:hover { background: var(--mzo-brand-soft); border-color: var(--mzo-brand); }
+    html[data-mzo-theme] .kpi.active { box-shadow: 0 0 0 2px var(--mzo-brand); background: var(--mzo-brand-soft); }
+    html[data-mzo-theme] .section-title { border-left-color: var(--mzo-brand); }
+    html[data-mzo-theme] th, html[data-mzo-theme] td { border-bottom-color: var(--mzo-line); }
+    html[data-mzo-theme] th, html[data-mzo-theme] table.summary thead th:first-child { background: var(--mzo-surface-2); }
+    html[data-mzo-theme] table.summary tbody td:first-child { background: var(--mzo-surface); box-shadow: 1px 0 0 var(--mzo-line); }
+    html[data-mzo-theme] tr.total, html[data-mzo-theme] tr.total:hover, html[data-mzo-theme] table.summary tr.total td:first-child { background: var(--mzo-surface-2); }
+    html[data-mzo-theme] tbody tr:hover { background: var(--mzo-brand-soft); }
+    html[data-mzo-theme] table.summary tbody tr:hover td:first-child { background: var(--mzo-surface-2); }
+    html[data-mzo-theme] table.summary td.pending-hot, html[data-mzo-theme] table.summary tbody tr:hover td.pending-hot,
+    html[data-mzo-theme] table.summary tr.total td.pending-hot { background: var(--mzo-warn-soft); color: var(--mzo-warn); }
+    html[data-mzo-theme] th.sortable:hover, html[data-mzo-theme] table.summary thead th.sortable:hover,
+    html[data-mzo-theme] table.summary thead th.sortable:first-child:hover { background: var(--mzo-line); color: var(--mzo-text); }
+    html[data-mzo-theme] th.sortable.sorted, html[data-mzo-theme] th.sortable.sorted .sort-mark { color: var(--mzo-brand); }
+    html[data-mzo-theme] table.summary thead th.sortable.sorted,
+    html[data-mzo-theme] table.summary thead th.sortable.sorted:first-child { background: var(--mzo-brand-soft); color: var(--mzo-brand); }
+    html[data-mzo-theme] .badge { background: var(--mzo-surface-2); color: var(--mzo-text); }
+    html[data-mzo-theme] .badge.Feasibility, html[data-mzo-theme] .badge.Loan { background: var(--mzo-warn-soft); color: var(--mzo-warn); }
+    html[data-mzo-theme] .badge.Vendor { background: var(--mzo-brand-soft); color: var(--mzo-brand); }
+    html[data-mzo-theme] .badge.Agreement { background: var(--mzo-info-soft); color: var(--mzo-info); }
+    html[data-mzo-theme] .badge.Connection { background: var(--mzo-ok-soft); color: var(--mzo-ok); }
+    html[data-mzo-theme] .hot { color: var(--mzo-bad); }
+    html[data-mzo-theme] .detail { background: var(--mzo-overlay); }
+    html[data-mzo-theme] .detail-card { background: var(--mzo-surface); color: var(--mzo-text); }
+    html[data-mzo-theme] .detail-head button { background: var(--mzo-surface-2); color: var(--mzo-text); }
+    html[data-mzo-theme] .detail-item { background: var(--mzo-surface-2); }
+    html[data-mzo-theme] .detail-item a { color: var(--mzo-brand); }
+    html[data-mzo-theme] .error { background: var(--mzo-bad-soft); color: var(--mzo-bad); border-color: var(--mzo-bad); }
+    html[data-mzo-theme] .loading { background: var(--mzo-overlay); color: var(--mzo-text); }
+    @media (max-width: 1100px) {
+      html[data-mzo-theme] .filters { background: var(--mzo-surface); color: var(--mzo-text); border: 1px solid var(--mzo-line); }
     }
   </style>
 </head>

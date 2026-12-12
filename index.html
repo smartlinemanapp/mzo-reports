@@ -20,6 +20,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
   <script src="mzo_data_hub.js?v=90"></script>
   <script src="mzo_scope.js?v=2"></script>
+  <script src="mzo_standing.js?v=1"></script>
   <script src="mzo_presets_hub.js?v=87"></script>
   <script src="mzo_docket_briefing.js"></script>
   <script src="mzo_executive_briefing.js?v=256"></script>
@@ -4449,6 +4450,238 @@
 
   </style>
 
+  <!-- Desktop shell (>= 1100px). Active only when body has .mzo-desk (set by initDesktopShell). Phones are untouched. -->
+  <style id="mzoDeskStyle">
+    body.mzo-desk {
+      --desk-nav-w: 256px;
+      --desk-bg: #0b1220;
+      --desk-nav: #0f172a;
+      --desk-surface: #131c2e;
+      --desk-surface-hover: #18233a;
+      --desk-line: rgba(148, 163, 184, 0.16);
+      --desk-text: #e2e8f0;
+      --desk-text-2: #94a3b8;
+      --desk-accent: #818cf8;
+      --desk-accent-soft: rgba(129, 140, 248, 0.14);
+      background: var(--desk-bg) !important;
+      background-image: none !important;
+    }
+    body.mzo-desk.light-theme {
+      --desk-bg: #eef2f7;
+      --desk-nav: #ffffff;
+      --desk-surface: #ffffff;
+      --desk-surface-hover: #f5f7fb;
+      --desk-line: #e2e8f0;
+      --desk-text: #0f172a;
+      --desk-text-2: #475569;
+      --desk-accent: #4f46e5;
+      --desk-accent-soft: #eef2ff;
+    }
+    #deskNav { display: none; }
+    body.mzo-desk #deskNav {
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: var(--desk-nav-w);
+      background: var(--desk-nav);
+      border-right: 1px solid var(--desk-line);
+      z-index: 1200;
+      color: var(--desk-text);
+      font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
+    }
+    body.mzo-desk #mainApp { box-sizing: border-box; padding-left: var(--desk-nav-w); }
+    .desk-brand { display: flex; align-items: center; gap: 10px; padding: 18px 18px 14px; border-bottom: 1px solid var(--desk-line); }
+    .desk-brand-logo { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg, #3b82f6, #6366f1); color: #fff; font-weight: 800; font-size: 12px; letter-spacing: .02em; }
+    .desk-brand-name { font-weight: 700; font-size: 16px; line-height: 1.1; }
+    .desk-brand-scope { font-size: 12px; color: var(--desk-text-2); margin-top: 2px; }
+    .desk-nav-scroll { flex: 1; overflow-y: auto; padding: 10px 10px 16px; }
+    .desk-nav-label { margin: 14px 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--desk-text-2); }
+    .desk-item {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      min-height: 38px; padding: 0 10px; margin: 1px 0;
+      border: 0; border-radius: 8px; background: transparent;
+      color: var(--desk-text); font: 500 14px 'Inter', 'Segoe UI', Roboto, sans-serif;
+      text-align: left; cursor: pointer; text-decoration: none;
+    }
+    .desk-item:hover { background: var(--desk-surface-hover); }
+    .desk-item:focus-visible { outline: 2px solid var(--desk-accent); outline-offset: 1px; }
+    .desk-item.is-active { background: var(--desk-accent-soft); color: var(--desk-accent); }
+    .desk-item i { width: 18px; text-align: center; color: var(--desk-text-2); font-size: 14px; }
+    .desk-item.is-active i { color: var(--desk-accent); }
+    .desk-item .desk-count { margin-left: auto; font-size: 11px; color: var(--desk-text-2); }
+    .desk-item .desk-caret { margin-left: 6px; font-size: 10px; }
+    .desk-group.has-active > .desk-item { color: var(--desk-accent); }
+    .desk-group.has-active > .desk-item i { color: var(--desk-accent); }
+    .desk-group.is-hover > .desk-item { background: var(--desk-surface-hover); }
+    /* Group reports open as a flyout beside the sidebar (hover, focus or click). */
+    .desk-sub {
+      display: none;
+      position: fixed;
+      left: calc(var(--desk-nav-w) - 6px);
+      width: 260px;
+      max-height: calc(100vh - 24px);
+      overflow-y: auto;
+      padding: 8px;
+      background: var(--desk-nav);
+      border: 1px solid var(--desk-line);
+      border-radius: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      z-index: 1300;
+    }
+    .desk-sub::before { content: attr(data-title); display: block; padding: 4px 10px 8px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--desk-text-2); }
+    .desk-group.is-hover .desk-sub { display: block; }
+    .desk-sub .desk-item { min-height: 34px; font-size: 13px; font-weight: 500; color: var(--desk-text); }
+    .desk-sub .desk-item:hover, .desk-sub .desk-item.is-active { color: var(--desk-text); }
+    .desk-sub .desk-item.is-active { background: var(--desk-accent-soft); color: var(--desk-accent); }
+    .desk-search-btn kbd { margin-left: auto; padding: 1px 6px; border: 1px solid var(--desk-line); border-radius: 4px; font: 11px 'Inter', sans-serif; color: var(--desk-text-2); }
+    .desk-nav-foot { padding: 10px; border-top: 1px solid var(--desk-line); }
+
+    /* Home area: full width, top bar, report cards in a grid. */
+    body.mzo-desk #mainPage .app-container { max-width: 1440px; padding: 0 28px 32px; box-sizing: border-box; }
+    body.mzo-desk #mainPage .header { border-radius: 0 0 12px 12px !important; border-left: 1px solid var(--desk-line) !important; border-right: 1px solid var(--desk-line) !important; padding: 10px 18px !important; }
+    body.mzo-desk.dark-theme #mainPage .header { background: rgba(15, 23, 42, 0.96) !important; }
+    body.mzo-desk #mainPage .header-brand-corner,
+    body.mzo-desk #mainPage .header-texts,
+    body.mzo-desk #mainPage #mzo-scope-banner { display: none !important; }
+    .desk-page-title { display: none; }
+    body.mzo-desk .desk-page-title { display: block; margin-right: auto; font: 700 18px 'Inter', 'Segoe UI', Roboto, sans-serif; color: var(--desk-text); }
+    body.mzo-desk .action-btn-container,
+    body.mzo-desk #mainPage .footer,
+    body.mzo-desk #mainPage + .footer { display: none !important; }
+    body.mzo-desk .search-bar-container { margin-top: 18px; max-width: 560px; }
+    body.mzo-desk #mainPage .report-grid { display: block !important; }
+    body.mzo-desk #mainPage .report-card { margin: 0 0 24px; scroll-margin-top: 84px; }
+    body.mzo-desk #mainPage .report-card .card-header { cursor: default; padding: 0 2px 8px; }
+    body.mzo-desk #mainPage .report-card .card-header .chevron { display: none !important; }
+    body.mzo-desk #mainPage .loss-chart-card { max-width: none; }
+    body.mzo-desk #mainPage .sub-options,
+    body.mzo-desk.light-theme #mainPage .sub-options,
+    body.mzo-desk.dark-theme #mainPage .sub-options {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important;
+      gap: 10px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: none !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      overflow: visible;
+    }
+    body.mzo-desk #mainPage .report-card.collapsed .sub-options { display: grid !important; }
+    body.mzo-desk #mainPage .sub-option,
+    body.mzo-desk.light-theme #mainPage .sub-option,
+    body.mzo-desk.dark-theme #mainPage .sub-option {
+      min-height: 64px !important;
+      padding: 10px 12px !important;
+      border: 1px solid var(--desk-line) !important;
+      border-radius: 12px !important;
+      background: var(--desk-surface) !important;
+      transition: border-color .15s, background .15s;
+    }
+    body.mzo-desk #mainPage .sub-option:last-child { border-bottom: 1px solid var(--desk-line) !important; }
+    body.mzo-desk #mainPage .sub-option:hover,
+    body.mzo-desk.light-theme #mainPage .sub-option:hover {
+      background: var(--desk-surface-hover) !important;
+      border-color: var(--desk-accent) !important;
+    }
+    body.mzo-desk #mainPage .sub-option .app-label { color: var(--desk-text) !important; }
+    body.mzo-desk #mainPage .favorites-empty { padding: 14px; border: 1px dashed var(--desk-line); border-radius: 12px; }
+    /* The sidebar lists every report, so the desktop home shows only the chart, standing and Often used. */
+    body.mzo-desk #mainPage .report-card:not(.loss-chart-card):not(#favoritesCard) { display: none !important; }
+    /* Phone and tablet: compact swipe row under the loss chart. */
+    body:not(.mzo-desk) #deskStanding {
+      --desk-surface: rgba(255, 255, 255, 0.05);
+      --desk-surface-hover: rgba(255, 255, 255, 0.09);
+      --desk-line: rgba(148, 163, 184, 0.18);
+      --desk-text: #e2e8f0;
+      --desk-text-2: #a3aec2;
+      --desk-accent: #a5b4fc;
+      display: block;
+      margin: 0 0 14px;
+      font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
+    }
+    body.light-theme:not(.mzo-desk) #deskStanding {
+      --desk-surface: #ffffff;
+      --desk-surface-hover: #f5f7fb;
+      --desk-line: #e2e8f0;
+      --desk-text: #0f172a;
+      --desk-text-2: #475569;
+      --desk-accent: #4f46e5;
+    }
+    #deskStanding:empty { display: none; }
+    body:not(.mzo-desk) #deskStanding .ds-head { margin: 0 2px 8px; }
+    body:not(.mzo-desk) #deskStanding .ds-title { font-size: 14px; }
+    body:not(.mzo-desk) #deskStanding .ds-sub { font-size: 11px; }
+    body:not(.mzo-desk) #deskStanding .ds-grid {
+      display: grid; grid-auto-flow: column; grid-auto-columns: minmax(148px, 42%); grid-template-columns: none;
+      overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; padding-bottom: 4px; scrollbar-width: none;
+    }
+    body:not(.mzo-desk) #deskStanding .ds-grid::-webkit-scrollbar { display: none; }
+    body:not(.mzo-desk) #deskStanding .ds-card { scroll-snap-align: start; min-height: 96px; padding: 10px 12px; gap: 2px; }
+    body:not(.mzo-desk) #deskStanding .ds-label { font-size: 10.5px; }
+    body:not(.mzo-desk) #deskStanding .ds-value { font-size: 20px; }
+    body:not(.mzo-desk) #deskStanding .ds-rank { font-size: 12px; }
+    body:not(.mzo-desk) #deskStanding .ds-note { font-size: 10px; }
+    body.mzo-desk #deskStanding { display: block; margin: 0 0 24px; font-family: 'Inter', 'Segoe UI', Roboto, sans-serif; }
+    .ds-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 2px 10px; }
+    .ds-title { margin: 0; font-size: 16px; font-weight: 700; color: var(--desk-text); }
+    .ds-sub { margin: 2px 0 0; font-size: 12px; color: var(--desk-text-2); }
+    .ds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+    .ds-card {
+      position: relative; display: flex; flex-direction: column; gap: 4px; min-height: 108px;
+      padding: 14px 16px 12px; text-align: left; cursor: pointer;
+      background: var(--desk-surface); color: var(--desk-text);
+      border: 1px solid var(--desk-line); border-left: 4px solid var(--ds-tone, var(--desk-line)); border-radius: 12px;
+      font: inherit; transition: border-color .15s, background .15s;
+    }
+    .ds-card:hover { background: var(--desk-surface-hover); border-color: var(--desk-accent); border-left-color: var(--ds-tone, var(--desk-accent)); }
+    .ds-card:focus-visible { outline: 2px solid var(--desk-accent); outline-offset: 2px; }
+    .ds-card.tone-good { --ds-tone: #10b981; }
+    .ds-card.tone-mid { --ds-tone: #f59e0b; }
+    .ds-card.tone-bad { --ds-tone: #ef4444; }
+    .ds-label { font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--desk-text-2); }
+    .ds-value { font-size: 26px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .ds-rank { font-size: 13px; font-weight: 600; color: var(--ds-tone, var(--desk-text-2)); }
+    .ds-note { margin-top: auto; font-size: 11px; color: var(--desk-text-2); }
+    .ds-card.is-missing .ds-value { color: var(--desk-text-2); }
+    body.mzo-desk #favoritesCard .sub-options { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)) !important; }
+    body.mzo-desk #favoritesCard .sub-option { min-height: 52px !important; }
+
+    /* Report view keeps the sidebar; the floating back button is not needed. */
+    body.mzo-desk #detailPage .universal-back-fab { display: none !important; }
+    body.mzo-desk #detailPage .header {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex: 0 0 auto;
+      height: 56px;
+      padding: 0 18px !important;
+      background: var(--desk-nav) !important;
+      border-bottom: 1px solid var(--desk-line) !important;
+      box-shadow: none !important;
+      position: relative !important;
+      color: var(--desk-text);
+    }
+    body.mzo-desk #detailPage .header .back-button { display: none !important; }
+    body.mzo-desk #desktopWindowPanel [data-mode="ask"] { display: none !important; }
+    body.mzo-desk #detailPage .header .main-title { font: 700 18px 'Inter', 'Segoe UI', Roboto, sans-serif !important; color: var(--desk-text) !important; margin: 0 !important; }
+    body.mzo-desk #detailPage .header .refresh-icon { width: 38px; height: 38px; border-radius: 8px; border: 1px solid var(--desk-line); background: transparent; color: var(--desk-text-2); cursor: pointer; }
+    body.mzo-desk #detailPage .header .refresh-icon:hover { color: var(--desk-accent); border-color: var(--desk-accent); }
+    body.mzo-desk #iframeWrapper { flex: 1 1 auto; min-height: 0; }
+    .desk-crumbs { display: none; }
+    body.mzo-desk .desk-crumbs { display: flex; align-items: center; gap: 6px; margin-right: 8px; font: 500 14px 'Inter', 'Segoe UI', Roboto, sans-serif; color: var(--desk-text-2); white-space: nowrap; }
+    .desk-crumbs button { border: 0; background: none; padding: 4px 2px; color: inherit; font: inherit; cursor: pointer; }
+    .desk-crumbs button:hover { color: var(--desk-accent); text-decoration: underline; }
+    .desk-crumbs .sep { opacity: .6; }
+    /* Home's "Updated" pill: centre over the content, hide while a report (with its own pill) is open. */
+    body.mzo-desk #mzo-autosync-badge { left: calc(50% + var(--desk-nav-w) / 2) !important; }
+    body.mzo-desk:has(#detailPage.active) #mzo-autosync-badge { display: none !important; }
+  </style>
+
 </head>
 
 <body class="dark-theme">
@@ -5303,6 +5536,8 @@
     function desktopOpenModeLabel(mode) {
       if (mode === 'same') return 'This window';
       if (mode === 'new') return 'New window';
+      // Desktop shell opens reports in place unless the user picks New window.
+      if (document.body.classList.contains('mzo-desk')) return 'This window';
       return 'Ask each time';
     }
 
@@ -5499,6 +5734,7 @@
 
       if (isDesktopView() && !opts.forceSame) {
         let mode = opts.forceAsk ? null : getDesktopOpenPreference();
+        if (!mode && !opts.forceAsk && document.body.classList.contains('mzo-desk')) mode = 'same';
         if (!mode) {
           mode = await askDesktopOpenChoice();
           if (!mode) return; // cancelled
@@ -7667,6 +7903,441 @@
       </div>
     </div>
   </div>
+
+  <script>
+    // Desktop shell: sidebar of report groups, report view beside it. Built only at >= 1100px.
+    (function () {
+      var MQ = window.matchMedia('(min-width: 1100px)');
+      var nav = null;
+
+      function reportGroups() {
+        return Array.prototype.filter.call(document.querySelectorAll('#mainPage .report-card'), function (c) {
+          return !c.classList.contains('loss-chart-card') && c.id !== 'favoritesCard';
+        });
+      }
+      function detailOpen() {
+        var d = document.getElementById('detailPage');
+        return !!(d && d.classList.contains('active'));
+      }
+      function showHome() {
+        if (detailOpen() && typeof window.goBack === 'function') window.goBack();
+        syncActive();
+      }
+      function scrollToCard(card) {
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      function el(tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+      }
+      function item(icon, label, onClick, extra) {
+        var b = el('button', 'desk-item');
+        b.type = 'button';
+        var i = el('i', icon);
+        i.setAttribute('aria-hidden', 'true');
+        b.appendChild(i);
+        b.appendChild(el('span', '', label));
+        if (extra) b.appendChild(extra);
+        b.addEventListener('click', onClick);
+        return b;
+      }
+
+      function build() {
+        nav = el('aside');
+        nav.id = 'deskNav';
+        nav.setAttribute('aria-label', 'Reports');
+
+        var brand = el('div', 'desk-brand');
+        brand.appendChild(el('div', 'desk-brand-logo', 'MZO'));
+        var names = el('div');
+        names.appendChild(el('div', 'desk-brand-name', 'MZO Reports'));
+        var scope = el('div', 'desk-brand-scope');
+        names.appendChild(scope);
+        brand.appendChild(names);
+        nav.appendChild(brand);
+        var subtitle = document.querySelector('#mainPage .subtitle');
+        function copyScope() { scope.textContent = subtitle ? subtitle.textContent.trim() : ''; }
+        copyScope();
+        if (subtitle) new MutationObserver(copyScope).observe(subtitle, { childList: true, characterData: true, subtree: true });
+
+        var body = el('div', 'desk-nav-scroll');
+        var home = item('fas fa-house', 'Home', function () { showHome(); var p = document.getElementById('mainPage'); if (p) p.scrollTo({ top: 0, behavior: 'smooth' }); });
+        home.dataset.deskHome = '1';
+        body.appendChild(home);
+        var kbd = el('kbd', '', '/');
+        var search = item('fas fa-magnifying-glass', 'Search', focusSearch, kbd);
+        search.classList.add('desk-search-btn');
+        body.appendChild(search);
+        var docket = document.querySelector('.action-btn-container .btn-docket');
+        if (docket) body.appendChild(item('fas fa-headset', 'Docket', function () { docket.click(); }));
+        body.appendChild(item('fas fa-star', 'Often used', function () { showHome(); scrollToCard(document.getElementById('favoritesCard')); }));
+
+        body.appendChild(el('div', 'desk-nav-label', 'Reports'));
+        reportGroups().forEach(function (card) {
+          var titleEl = card.querySelector('.card-title');
+          var iconEl = card.querySelector('.card-icon i');
+          var tiles = card.querySelectorAll('a.sub-option');
+          if (!titleEl || !tiles.length) return;
+          var group = el('div', 'desk-group');
+          group._card = card;
+          var caret = el('i', 'fas fa-chevron-right desk-caret');
+          var extra = el('span', 'desk-count', String(tiles.length));
+          var frag = document.createDocumentFragment();
+          frag.appendChild(extra);
+          frag.appendChild(caret);
+          var groupName = titleEl.textContent.trim();
+          var head = item(iconEl ? iconEl.className : 'fas fa-folder', groupName, function () {
+            if (group.classList.contains('is-hover')) closeFlyout(); else openFlyout(group);
+          }, frag);
+          head.setAttribute('aria-expanded', 'false');
+          head.setAttribute('aria-haspopup', 'true');
+          group.appendChild(head);
+          var sub = el('div', 'desk-sub');
+          sub.dataset.title = groupName;
+          group.addEventListener('mouseenter', function () { openFlyout(group); });
+          group.addEventListener('mouseleave', function () { closeFlyoutSoon(group); });
+          Array.prototype.forEach.call(tiles, function (tile) {
+            var label = tile.querySelector('.app-label');
+            var name = label ? label.textContent.trim() : '';
+            if (!name) return;
+            var link = el('button', 'desk-item', name);
+            link.type = 'button';
+            link.dataset.deskReport = name;
+            link.addEventListener('click', function (e) {
+              closeFlyout();
+              // Reuse the home tile: same openPage path, dataset wait and window choice.
+              tile.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: e.shiftKey }));
+            });
+            sub.appendChild(link);
+          });
+          group.appendChild(sub);
+          body.appendChild(group);
+        });
+        nav.appendChild(body);
+
+        var gm = document.getElementById('footerGridmindBtn');
+        if (gm) {
+          var foot = el('div', 'desk-nav-foot');
+          var a = el('a', 'desk-item');
+          a.href = gm.href;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          var gi = el('i', 'fas fa-brain');
+          gi.setAttribute('aria-hidden', 'true');
+          a.appendChild(gi);
+          a.appendChild(el('span', '', 'GridMind AI'));
+          foot.appendChild(a);
+          nav.appendChild(foot);
+        }
+        document.body.appendChild(nav);
+
+        var row = document.querySelector('#mainPage .header-row');
+        if (row && !row.querySelector('.desk-page-title')) row.insertBefore(el('div', 'desk-page-title', 'Home'), row.firstChild);
+
+        var title = document.querySelector('#detailPage .main-title');
+        if (title && !document.querySelector('#detailPage .desk-crumbs')) {
+          var crumbs = el('nav', 'desk-crumbs');
+          crumbs.setAttribute('aria-label', 'You are here');
+          var homeCrumb = el('button', '', 'Home');
+          homeCrumb.type = 'button';
+          homeCrumb.addEventListener('click', showHome);
+          crumbs.appendChild(homeCrumb);
+          crumbs.appendChild(el('span', 'sep', '›'));
+          var groupCrumb = el('button', '', '');
+          groupCrumb.type = 'button';
+          groupCrumb.dataset.deskGroupCrumb = '1';
+          crumbs.appendChild(groupCrumb);
+          var groupSep = el('span', 'sep', '›');
+          groupSep.dataset.deskGroupSep = '1';
+          crumbs.appendChild(groupSep);
+          title.parentNode.insertBefore(crumbs, title);
+        }
+        var frame = document.getElementById('subPageFrame');
+        if (frame) frame.addEventListener('load', tidyFrame);
+        var detail = document.getElementById('detailPage');
+        if (detail) new MutationObserver(syncActive).observe(detail, { attributes: true, attributeFilter: ['class'] });
+        if (title) new MutationObserver(syncActive).observe(title, { childList: true, characterData: true, subtree: true });
+        syncActive();
+      }
+
+      var flyTimer = null;
+      function openFlyout(group) {
+        clearTimeout(flyTimer);
+        nav.querySelectorAll('.desk-group.is-hover').forEach(function (g) {
+          if (g !== group) { g.classList.remove('is-hover'); g.firstChild.setAttribute('aria-expanded', 'false'); }
+        });
+        var head = group.firstChild;
+        var sub = group.querySelector('.desk-sub');
+        group.classList.add('is-hover');
+        head.setAttribute('aria-expanded', 'true');
+        var r = head.getBoundingClientRect();
+        var h = sub.offsetHeight;
+        sub.style.top = Math.max(12, Math.min(r.top - 8, window.innerHeight - h - 12)) + 'px';
+      }
+      function closeFlyout() {
+        clearTimeout(flyTimer);
+        if (!nav) return;
+        nav.querySelectorAll('.desk-group.is-hover').forEach(function (g) {
+          g.classList.remove('is-hover');
+          g.firstChild.setAttribute('aria-expanded', 'false');
+        });
+      }
+      function closeFlyoutSoon(group) {
+        clearTimeout(flyTimer);
+        flyTimer = setTimeout(function () {
+          group.classList.remove('is-hover');
+          group.firstChild.setAttribute('aria-expanded', 'false');
+        }, 180);
+      }
+      document.addEventListener('click', function (e) {
+        if (nav && !e.target.closest('.desk-group') && !e.target.closest('[data-desk-group-crumb]')) closeFlyout();
+      });
+
+      // ---- "How you stand" panel (desktop home) ----
+      var STANDING_SOURCES = [
+        { key: 'nsc', ds: 'CACHE_NSC_v5', asOn: ['TODAY'] },
+        { key: 'mc', ds: 'CACHE_PENDING_MC', asOn: ['Report Date'] },
+        { key: 'loss', ds: 'CACHE_LOSS' },
+        { key: 'capex', ds: 'CACHE_CAPEX', asOn: ['Reporting Date'] },
+        { key: 'costcenter', ds: 'CACHE_COSTCENTER' },
+        { key: 'defective', ds: 'CACHE_DEFECTIVE', asOn: ['REPORT_AS_ON'] },
+        { key: 'loadext', ds: 'CACHE_LOAD_EXT', asOn: ['report_date', 'Report Date'] }
+      ];
+      var standingBusy = false, standingAgain = false, standingTimer = null;
+
+      function rowsOf(data) {
+        if (data == null) return null;
+        if (Array.isArray(data)) return data;
+        if (typeof data === 'string') {
+          var t = data.trim();
+          if (!t) return null;
+          if (t.charAt(0) === '[' || t.charAt(0) === '{') { try { var j = JSON.parse(t); return Array.isArray(j) ? j : null; } catch (e) { return null; } }
+          if (typeof Papa === 'undefined') return null;
+          return Papa.parse(t, { header: true, skipEmptyLines: true }).data;
+        }
+        return null;
+      }
+
+      // 20261204, 28.10.2026, 2026-12-04 10:00 -> dd/mm/yyyy
+      function standingDate(v) {
+        var t = String(v).trim().split(/[ T]/)[0];
+        var m = t.match(/^(\d{4})-?(\d{2})-?(\d{2})$/);
+        if (m) return m[3] + '/' + m[2] + '/' + m[1];
+        return t.replace(/[.\-]/g, '/');
+      }
+
+      async function loadStandingSources() {
+        var hub = window.mzoDataHub;
+        var out = {}, asOn = {};
+        if (!hub) return { sources: out, asOn: asOn };
+        for (var i = 0; i < STANDING_SOURCES.length; i++) {
+          var s = STANDING_SOURCES[i];
+          try {
+            // Use saved data only: the panel must not start large downloads.
+            if (!(await hub.isCached(s.ds))) continue;
+            var rows = rowsOf(await hub.get(s.ds));
+            if (!rows || !rows.length) continue;
+            out[s.key] = rows;
+            if (s.asOn) {
+              for (var k = 0; k < rows.length && !asOn[s.key]; k++) {
+                for (var c = 0; c < s.asOn.length; c++) {
+                  var v = rows[k] && rows[k][s.asOn[c]];
+                  if (v && String(v).trim()) { asOn[s.key] = standingDate(v); break; }
+                }
+              }
+            }
+          } catch (e) { console.warn('[Standing]', s.ds, e && e.message); }
+        }
+        return { sources: out, asOn: asOn };
+      }
+
+      // Desktop only: fetch any source not saved yet, one at a time, then redraw.
+      var standingFetched = false;
+      async function fetchMissingStanding(loaded) {
+        if (standingFetched || !window.mzoDataHub || !document.body.classList.contains('mzo-desk')) return;
+        standingFetched = true;
+        var missing = STANDING_SOURCES.filter(function (s) { return !loaded.sources[s.key]; });
+        for (var i = 0; i < missing.length; i++) {
+          if (navigator.onLine === false) return;
+          try { await window.mzoDataHub.waitForDataset(missing[i].ds); } catch (e) {}
+        }
+        if (missing.length) refreshStandingSoon();
+      }
+
+      function standingHost() {
+        var host = document.getElementById('deskStanding');
+        if (host) return host;
+        var chart = document.querySelector('#mainPage .loss-chart-card');
+        if (!chart) return null;
+        host = el('section');
+        host.id = 'deskStanding';
+        host.setAttribute('aria-label', 'How you stand');
+        chart.parentNode.insertBefore(host, chart.nextSibling);
+        return host;
+      }
+
+      function openReportByPage(page, title) {
+        var tile = document.querySelector('#mainPage .report-card:not(#favoritesCard) a.sub-option[data-page="' + page + '"]');
+        if (tile) tile.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        else if (typeof window.openPage === 'function') window.openPage(page, title);
+      }
+
+      function renderStanding(cards, unit) {
+        var host = standingHost();
+        if (!host) return;
+        host.textContent = '';
+        var head = el('div', 'ds-head');
+        var left = el('div');
+        var scopeApi = window.MzoScope;
+        var label = unit.level === 'zone' ? 'Malda Zone' : (unit.name + (unit.level === 'ccc' ? ' CCC' : unit.level === 'division' ? ' Division' : ' Region'));
+        left.appendChild(el('h2', 'ds-title', unit.level === 'zone' ? 'Zone at a glance' : 'How ' + label + ' stands'));
+        var peer = (cards.find(function (c) { return c.peerGroup; }) || {}).peerGroup;
+        left.appendChild(el('p', 'ds-sub', unit.level === 'zone'
+          ? 'Zone totals, with the best and worst division for each measure.'
+          : (unit.multiple ? 'Your login covers more than one office, so totals are shown without a rank.' : 'Rank among ' + (peer || 'peers') + ' · 1st is best')));
+        head.appendChild(left);
+        host.appendChild(head);
+        var grid = el('div', 'ds-grid');
+        cards.forEach(function (c) {
+          var b = el('button', 'ds-card' + (c.tone ? ' tone-' + c.tone : '') + (c.missing ? ' is-missing' : ''));
+          b.type = 'button';
+          b.title = 'Open ' + c.title;
+          b.appendChild(el('span', 'ds-label', c.label));
+          b.appendChild(el('span', 'ds-value', c.display));
+          var rankText = c.missing ? 'Not synced yet' : (c.rankText || (c.best ? 'Best ' + c.best + ' · Worst ' + c.worst : ''));
+          if (rankText) b.appendChild(el('span', 'ds-rank', rankText));
+          var note = [];
+          if (!c.missing && c.better === 'high') note.push('Higher is better');
+          if (c.asOn && !c.missing) note.push('As on ' + c.asOn);
+          if (note.length) b.appendChild(el('span', 'ds-note', note.join(' · ')));
+          b.addEventListener('click', function () { openReportByPage(c.page, c.title); });
+          grid.appendChild(b);
+        });
+        host.appendChild(grid);
+      }
+
+      async function refreshStanding() {
+        if (!window.MzoStanding || !window.MzoScope) return;
+        if (standingBusy) { standingAgain = true; return; }
+        standingBusy = true;
+        try {
+          var loaded = await loadStandingSources();
+          var scope = window.MzoScope.getScope();
+          var cards = window.MzoStanding.compute(window.MzoScope, scope, loaded.sources, loaded.asOn);
+          renderStanding(cards, window.MzoStanding.unitOfScope(scope));
+          fetchMissingStanding(loaded);
+        } catch (e) {
+          console.warn('[Standing]', e && e.message);
+        } finally {
+          standingBusy = false;
+          if (standingAgain) { standingAgain = false; refreshStandingSoon(); }
+        }
+      }
+      function refreshStandingSoon() {
+        clearTimeout(standingTimer);
+        standingTimer = setTimeout(refreshStanding, 600);
+      }
+
+      function syncActive() {
+        if (!nav) return;
+        var open = detailOpen();
+        var titleEl = document.querySelector('#detailPage .main-title');
+        var current = open && titleEl ? titleEl.textContent.trim() : '';
+        nav.querySelectorAll('.desk-item.is-active').forEach(function (b) { b.classList.remove('is-active'); });
+        nav.querySelectorAll('.desk-group.has-active').forEach(function (g) { g.classList.remove('has-active'); });
+        if (!open) {
+          var h = nav.querySelector('[data-desk-home]');
+          if (h) h.classList.add('is-active');
+          return;
+        }
+        var groupName = '';
+        var groupCard = null;
+        nav.querySelectorAll('[data-desk-report]').forEach(function (b) {
+          if (b.dataset.deskReport === current) {
+            if (!groupName) {
+              var gHead = b.closest('.desk-group').firstChild;
+              groupName = gHead.querySelector('span').textContent;
+              groupCard = b.closest('.desk-group');
+            }
+            b.classList.add('is-active');
+            var g = b.closest('.desk-group');
+            if (g) g.classList.add('has-active');
+          }
+        });
+        var gc = document.querySelector('#detailPage [data-desk-group-crumb]');
+        var gs = document.querySelector('#detailPage [data-desk-group-sep]');
+        if (gc && gs) {
+          gc.textContent = groupName;
+          gc.hidden = gs.hidden = !groupName;
+          gc.onclick = function () { if (groupCard) openFlyout(groupCard); };
+        }
+      }
+
+      // Same-origin report: hide its own floating Home button; the sidebar and top bar replace it.
+      function tidyFrame() {
+        if (!document.body.classList.contains('mzo-desk')) return;
+        try {
+          var doc = document.getElementById('subPageFrame').contentDocument;
+          if (!doc || !doc.head || doc.getElementById('mzoDeskFrameStyle')) return;
+          var st = doc.createElement('style');
+          st.id = 'mzoDeskFrameStyle';
+          st.textContent = '.home-float-btn{display:none!important}';
+          doc.head.appendChild(st);
+        } catch (e) {}
+      }
+
+      function focusSearch() {
+        showHome();
+        var input = document.getElementById('mobileQuickSearch');
+        if (input) { input.focus(); input.select(); }
+      }
+
+      function typing(t) {
+        return t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+      }
+      document.addEventListener('keydown', function (e) {
+        if (!document.body.classList.contains('mzo-desk') || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === '/' && !typing(e.target)) { e.preventDefault(); focusSearch(); }
+        else if (e.key === 'Escape' && nav && nav.querySelector('.desk-group.is-hover')) { closeFlyout(); }
+        else if (e.key === 'Escape' && detailOpen() && !typing(e.target)) { showHome(); }
+      });
+
+      // "How you stand" runs at every width (desktop grid, phone swipe row).
+      var standingStarted = false;
+      function initStanding() {
+        if (standingStarted) return;
+        standingStarted = true;
+        standingHost();
+        refreshStandingSoon();
+        var detailEl = document.getElementById('detailPage');
+        if (detailEl) new MutationObserver(function () { if (!detailEl.classList.contains('active')) refreshStandingSoon(); }).observe(detailEl, { attributes: true, attributeFilter: ['class'] });
+        // DataHub updates its "Updated" pill after a sync; recompute then.
+        new MutationObserver(function (list) {
+          for (var i = 0; i < list.length; i++) {
+            var t = list[i].target;
+            var node = t.nodeType === 1 ? t : t.parentNode;
+            if (node && (node.id === 'mzo-autosync-badge' || (node.closest && node.closest('#mzo-autosync-badge')))) { refreshStandingSoon(); return; }
+            var added = list[i].addedNodes;
+            for (var k = 0; k < added.length; k++) if (added[k].id === 'mzo-autosync-badge') { refreshStandingSoon(); return; }
+          }
+        }).observe(document.body, { childList: true, subtree: true, characterData: true });
+      }
+
+      function apply() {
+        var on = MQ.matches;
+        initStanding();
+        document.body.classList.toggle('mzo-desk', on);
+        if (on && !nav) build();
+        if (typeof syncDesktopWindowSettingUI === 'function') syncDesktopWindowSettingUI();
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply);
+      else apply();
+      if (MQ.addEventListener) MQ.addEventListener('change', apply);
+      else if (MQ.addListener) MQ.addListener(apply);
+    })();
+  </script>
 
 </body>
 

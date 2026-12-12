@@ -6,8 +6,6 @@
   <script src="/mzo_errors.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Docket Call Dashboard</title>
-    <!-- Google Font: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="mzo_data_hub.js"></script>
@@ -758,6 +756,49 @@
             color: #5EEAD4;
             /* Teal on hover */
         }
+
+        /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens. */
+        html[data-mzo-theme] body { background-color: var(--mzo-bg); color: var(--mzo-text); font-family: var(--mzo-font); }
+        html[data-mzo-theme] .dashboard-container, html[data-mzo-theme] .modal-container {
+            background: var(--mzo-surface); color: var(--mzo-text); border: 1px solid var(--mzo-line); box-shadow: var(--mzo-shadow);
+        }
+        html[data-mzo-theme] .main-heading, html[data-mzo-theme] .header-compact, html[data-mzo-theme] .prob-type-card-title { color: var(--mzo-text); }
+        html[data-mzo-theme] .sub-heading, html[data-mzo-theme] .sub-header-text, html[data-mzo-theme] .filter-label,
+        html[data-mzo-theme] .prob-type-card-unique-conid-count, html[data-mzo-theme] .no-data-message, html[data-mzo-theme] .region-summary-card-name,
+        html[data-mzo-theme] .region-summary-card-unique-count, html[data-mzo-theme] .filter-group-title, html[data-mzo-theme] #docket-detail-modal table strong { color: var(--mzo-text-2); }
+        html[data-mzo-theme] .latest-date-text, html[data-mzo-theme] .region-summary-card-count, html[data-mzo-theme] .ccc-summary-count { color: var(--mzo-brand); }
+        html[data-mzo-theme] .live-date-animation { animation: none; }
+        html[data-mzo-theme] .loader { border-color: var(--mzo-brand-solid); border-top-color: transparent; }
+        html[data-mzo-theme] #error-message { color: var(--mzo-bad) !important; }
+        html[data-mzo-theme] .filter-select { background-color: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line); }
+        html[data-mzo-theme] .prob-type-card:not(.conductor-snap-alert), html[data-mzo-theme] .checkbox-row label, html[data-mzo-theme] .filter-card,
+        html[data-mzo-theme] .ccc-tab-button, html[data-mzo-theme] .ccc-summary-item {
+            background-color: var(--mzo-surface-2); color: var(--mzo-text); border-color: var(--mzo-line);
+        }
+        html[data-mzo-theme] .prob-type-card:not(.conductor-snap-alert) { border: 1px solid var(--mzo-line); box-shadow: var(--mzo-shadow); }
+        html[data-mzo-theme] .prob-type-card:hover { border-color: var(--mzo-brand); }
+        html[data-mzo-theme] .prob-type-card.technical:not(.conductor-snap-alert) .prob-type-card-count { color: var(--mzo-warn); }
+        html[data-mzo-theme] .prob-type-card.non-technical:not(.conductor-snap-alert) .prob-type-card-count { color: var(--mzo-info); }
+        html[data-mzo-theme] .checkbox-row label:hover, html[data-mzo-theme] .filter-card:hover, html[data-mzo-theme] .ccc-summary-item:hover,
+        html[data-mzo-theme] .modal-table tbody tr:hover { background-color: var(--mzo-brand-soft); }
+        html[data-mzo-theme] .checkbox-row input[type="checkbox"] { accent-color: var(--mzo-brand-solid); }
+        html[data-mzo-theme] .region-summary-card { background-color: var(--mzo-surface-2); color: var(--mzo-text); border: 1px solid var(--mzo-line); box-shadow: none; }
+        html[data-mzo-theme] .filter-region-group { background-color: var(--mzo-bg); border: 1px solid var(--mzo-line); }
+        html[data-mzo-theme] .filter-card.region { background-color: var(--mzo-surface); }
+        html[data-mzo-theme] .filter-card.active, html[data-mzo-theme] .ccc-tab-button.active, html[data-mzo-theme] .ccc-tab-button:hover {
+            background-color: var(--mzo-brand-solid); border-color: var(--mzo-brand-solid); color: var(--mzo-on-brand); box-shadow: none;
+        }
+        html[data-mzo-theme] .duplicate-row { background-color: var(--mzo-warn-soft); color: var(--mzo-warn); }
+        html[data-mzo-theme] .modal-overlay { background-color: var(--mzo-overlay); }
+        html[data-mzo-theme] .modal-header, html[data-mzo-theme] #docket-detail-modal .modal-header { background: var(--mzo-surface-2); color: var(--mzo-text); border-bottom: 1px solid var(--mzo-line); }
+        html[data-mzo-theme] .modal-close-button { color: var(--mzo-text); }
+        html[data-mzo-theme] .modal-close-button:hover { background-color: var(--mzo-line); }
+        html[data-mzo-theme] .modal-table { color: var(--mzo-text); }
+        html[data-mzo-theme] .modal-table th { background-color: var(--mzo-surface-2); color: var(--mzo-text-2); }
+        html[data-mzo-theme] .modal-table th, html[data-mzo-theme] .modal-table td, html[data-mzo-theme] .ccc-tabs { border-color: var(--mzo-line); }
+        html[data-mzo-theme] .download-icon { color: var(--mzo-text-2); }
+        html[data-mzo-theme] .download-icon:hover { color: var(--mzo-brand); }
+        html[data-mzo-theme] p[style*="#a0aec0"] { color: var(--mzo-text-2) !important; }
     </style>
 </head>
 

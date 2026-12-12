@@ -982,6 +982,36 @@
       border-color: var(--primary);
       color: var(--primary);
     }
+
+    /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). The page already follows the
+       app theme through its own variables; point the neutral ones at the shared tokens. */
+    html[data-mzo-theme], html[data-mzo-theme] body {
+      --bg: var(--mzo-bg);
+      --card-bg: var(--mzo-surface);
+      --card-border: var(--mzo-line);
+      --text: var(--mzo-text);
+      --text-muted: var(--mzo-text-2);
+      --line: var(--mzo-line);
+      --table-stripe: var(--mzo-surface-2);
+      --primary-light: var(--mzo-brand-soft);
+    }
+    html[data-mzo-theme] body { font-family: var(--mzo-font); }
+    /* Status colours that pass 4.5:1 as text (and under white text) in each theme. */
+    html[data-mzo-theme="light"], html[data-mzo-theme="light"] body {
+      --success: var(--mzo-ok);
+      --danger: var(--mzo-bad);
+      --warning: var(--mzo-warn);
+      --info: var(--mzo-info);
+      --rose: #be123c;
+    }
+    html[data-mzo-theme="dark"], html[data-mzo-theme="dark"] body {
+      --info: var(--mzo-info);
+      --purple: #c4b5fd;
+    }
+    html[data-mzo-theme="dark"] .tab-btn.active, html[data-mzo-theme="dark"] .btn-action.btn-primary,
+    html[data-mzo-theme="dark"] .quick-chip.active:not(.chip-critical):not(.chip-moderate), html[data-mzo-theme="dark"] .view-toggle-btn.active {
+      background: var(--mzo-brand-solid); border-color: var(--mzo-brand-solid); color: var(--mzo-on-brand);
+    }
   </style>
 </head>
 <body>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-mzo-ui>
 <head>
   <meta charset="UTF-8">
   <script src="/mzo_errors.js"></script>
@@ -418,6 +418,36 @@
 @keyframes bloom {
   0% { transform: scale(1); opacity: 0.8; }
   100% { transform: scale(1.1); opacity: 1; }
+}
+/* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens.
+   The birthday greeting and the birthday card (saved as an image) keep their own colours. */
+html[data-mzo-theme] body { background: var(--mzo-bg); color: var(--mzo-text); font-family: var(--mzo-font); }
+html[data-mzo-theme] .auth-card, html[data-mzo-theme] .stat-card, html[data-mzo-theme] .modal-content:not([style*="gradient"]):not(#cardPreviewModal .modal-content) {
+    background: var(--mzo-surface); color: var(--mzo-text); box-shadow: var(--mzo-shadow);
+}
+html[data-mzo-theme] .stat-card { border: 1px solid var(--mzo-line); }
+html[data-mzo-theme] .auth-header h1 { color: var(--mzo-brand); }
+html[data-mzo-theme] .auth-header p, html[data-mzo-theme] .loading-message, html[data-mzo-theme] .stat-label,
+html[data-mzo-theme] .employee-info p, html[data-mzo-theme] .no-results, html[data-mzo-theme] .stat-arrow { color: var(--mzo-text-2); }
+html[data-mzo-theme] .pin-input, html[data-mzo-theme] .search-input { background: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line); }
+html[data-mzo-theme] .pin-input:focus, html[data-mzo-theme] .search-input:focus { border-color: var(--mzo-brand); }
+html[data-mzo-theme] .auth-btn:disabled { background: var(--mzo-surface-2); color: var(--mzo-text-2); }
+html[data-mzo-theme] .error-message { background: var(--mzo-bad-soft); color: var(--mzo-bad); }
+html[data-mzo-theme] .stat-icon { color: var(--mzo-brand); }
+html[data-mzo-theme] .stat-number, html[data-mzo-theme] .employee-info h4 { color: var(--mzo-text); }
+html[data-mzo-theme] .stat-card [style*="#d32f2f"] { color: var(--mzo-bad) !important; }
+html[data-mzo-theme] .stat-card [style*="#4caf50"] { color: var(--mzo-ok) !important; }
+html[data-mzo-theme] .stat-card [style*="#ff5722"], html[data-mzo-theme] .stat-card [style*="#ff9800"], html[data-mzo-theme] .stat-card [style*="#ffc107"] { color: var(--mzo-warn) !important; }
+html[data-mzo-theme] .modal { background-color: var(--mzo-overlay); }
+html[data-mzo-theme] .employee-item { background: var(--mzo-surface-2); border-color: var(--mzo-line); }
+html[data-mzo-theme] .employee-item:active { background: var(--mzo-line); }
+html[data-mzo-theme] .detail-table th, html[data-mzo-theme] .detail-table td { border-bottom-color: var(--mzo-line); }
+html[data-mzo-theme] .detail-table th { background: var(--mzo-surface-2); color: var(--mzo-text); }
+html[data-mzo-theme] .modal-body p[style*="#1976d2"], html[data-mzo-theme] .modal-body h4[style*="#1976d2"] { color: var(--mzo-brand) !important; }
+html[data-mzo-theme] .modal-body td[style*="#d32f2f"] { color: var(--mzo-bad) !important; }
+html[data-mzo-theme] .modal-body button[style*="#4caf50"] { color: var(--mzo-ok) !important; }
+@media (max-width: 767px) {
+  html[data-mzo-theme] .header { border-bottom-color: var(--mzo-line); }
 }
     </style>
 </head>

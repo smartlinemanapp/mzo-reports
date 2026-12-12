@@ -1,6 +1,8 @@
-/* mzo_ui.css: shared look for report pages (light theme).
-   Pilot page: pending_mc.html. Add a page by linking this file and
-   using the tokens and .mzo-* classes; see AGENTS.md section 6. */
+/* mzo_ui.css v2: shared look for report pages.
+   Tokens below are the light theme; html[data-mzo-theme="dark"] (set by
+   /mzo_theme.js, dark is the default) swaps them. Colour means one thing:
+   ok = fine, warn = watch, bad = act now, brand = clickable.
+   Pages: pending_mc, nsc, disconnection, loss. See AGENTS.md section 6. */
 
 :root {
   /* Brand and status */
@@ -24,7 +26,7 @@
   --mzo-text-2: #475569;
 
   /* Type, space, shape */
-  --mzo-font: "Segoe UI", Roboto, -apple-system, system-ui, sans-serif;
+  --mzo-font: Inter, "Segoe UI", Roboto, -apple-system, system-ui, sans-serif;
   --mzo-fs-xs: 12px;
   --mzo-fs-sm: 13px;
   --mzo-fs-md: 14px;
@@ -32,7 +34,128 @@
   --mzo-radius: 10px;
   --mzo-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   --mzo-tap: 44px;
+  --mzo-brand-solid: #4f46e5;
+  --mzo-on-brand: #ffffff;
+  --mzo-chart-grid: rgba(15, 23, 42, 0.08);
+  --mzo-overlay: rgba(15, 23, 42, 0.45);
 }
+
+/* Dark theme (default). Text colours pass 4.5:1 on --mzo-surface. */
+html[data-mzo-theme="dark"] {
+  --mzo-brand: #a5b4fc;
+  --mzo-brand-soft: rgba(129, 140, 248, 0.16);
+  --mzo-brand-solid: #4f46e5;
+  --mzo-ok: #34d399;
+  --mzo-ok-soft: rgba(52, 211, 153, 0.13);
+  --mzo-warn: #fbbf24;
+  --mzo-warn-soft: rgba(251, 191, 36, 0.13);
+  --mzo-bad: #f87171;
+  --mzo-bad-soft: rgba(248, 113, 113, 0.14);
+  --mzo-info: #7dd3fc;
+  --mzo-info-soft: rgba(125, 211, 252, 0.13);
+  --mzo-bg: #0b1220;
+  --mzo-surface: #131b2c;
+  --mzo-surface-2: #1a2337;
+  --mzo-line: #263149;
+  --mzo-text: #e7ebf3;
+  --mzo-text-2: #a3aec2;
+  --mzo-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --mzo-chart-grid: rgba(148, 163, 184, 0.14);
+  --mzo-overlay: rgba(2, 6, 23, 0.65);
+}
+
+/* Bootstrap 5.3 pages: map its colour mode onto our tokens. */
+html[data-mzo-theme] {
+  --bs-body-bg: var(--mzo-bg);
+  --bs-body-color: var(--mzo-text);
+  --bs-emphasis-color: var(--mzo-text);
+  --bs-secondary-color: var(--mzo-text-2);
+  --bs-tertiary-color: var(--mzo-text-2);
+  --bs-border-color: var(--mzo-line);
+  --bs-secondary-bg: var(--mzo-surface-2);
+  --bs-tertiary-bg: var(--mzo-surface-2);
+  --bs-body-font-family: var(--mzo-font);
+  --bs-link-color: var(--mzo-brand);
+  --bs-link-hover-color: var(--mzo-brand);
+}
+html[data-mzo-theme] .modal { --bs-modal-bg: var(--mzo-surface); --bs-modal-color: var(--mzo-text); --bs-modal-border-color: var(--mzo-line); }
+html[data-mzo-theme] .dropdown-menu { --bs-dropdown-bg: var(--mzo-surface); --bs-dropdown-color: var(--mzo-text); --bs-dropdown-border-color: var(--mzo-line); --bs-dropdown-link-color: var(--mzo-text); --bs-dropdown-link-hover-bg: var(--mzo-surface-2); }
+html[data-mzo-theme] .table { --bs-table-bg: transparent; --bs-table-color: var(--mzo-text); --bs-table-border-color: var(--mzo-line); --bs-table-striped-bg: var(--mzo-surface-2); --bs-table-striped-color: var(--mzo-text); --bs-table-hover-bg: var(--mzo-surface-2); --bs-table-hover-color: var(--mzo-text); }
+html[data-mzo-theme] .form-select, html[data-mzo-theme] .form-control { background-color: var(--mzo-surface); color: var(--mzo-text); border-color: var(--mzo-line); }
+html[data-mzo-theme] .form-control::placeholder { color: var(--mzo-text-2); }
+
+/* Tailwind pages: neutral utility classes follow the dark theme (light is unchanged). */
+html[data-mzo-theme="dark"] .bg-white, html[data-mzo-theme="dark"] .bg-slate-50, html[data-mzo-theme="dark"] .bg-gray-50 { background-color: var(--mzo-surface) !important; }
+html[data-mzo-theme="dark"] .bg-slate-100, html[data-mzo-theme="dark"] .bg-gray-100, html[data-mzo-theme="dark"] .bg-slate-200, html[data-mzo-theme="dark"] .bg-gray-200 { background-color: var(--mzo-surface-2) !important; }
+html[data-mzo-theme="dark"] .hover\:bg-slate-50:hover, html[data-mzo-theme="dark"] .hover\:bg-slate-100:hover, html[data-mzo-theme="dark"] .hover\:bg-gray-50:hover, html[data-mzo-theme="dark"] .hover\:bg-white:hover { background-color: var(--mzo-surface-2) !important; }
+html[data-mzo-theme="dark"] .text-slate-900, html[data-mzo-theme="dark"] .text-slate-800, html[data-mzo-theme="dark"] .text-slate-700, html[data-mzo-theme="dark"] .text-gray-900, html[data-mzo-theme="dark"] .text-gray-800, html[data-mzo-theme="dark"] .text-gray-700, html[data-mzo-theme="dark"] .text-black { color: var(--mzo-text) !important; }
+html[data-mzo-theme="dark"] .text-slate-600, html[data-mzo-theme="dark"] .text-slate-500, html[data-mzo-theme="dark"] .text-slate-400, html[data-mzo-theme="dark"] .text-gray-600, html[data-mzo-theme="dark"] .text-gray-500, html[data-mzo-theme="dark"] .text-gray-400 { color: var(--mzo-text-2) !important; }
+html[data-mzo-theme="dark"] .hover\:text-slate-600:hover, html[data-mzo-theme="dark"] .hover\:text-slate-900:hover { color: var(--mzo-text) !important; }
+html[data-mzo-theme="dark"] .border-slate-50, html[data-mzo-theme="dark"] .border-slate-100, html[data-mzo-theme="dark"] .border-slate-200, html[data-mzo-theme="dark"] .border-slate-300, html[data-mzo-theme="dark"] .border-gray-100, html[data-mzo-theme="dark"] .border-gray-200, html[data-mzo-theme="dark"] .border-gray-300 { border-color: var(--mzo-line) !important; }
+html[data-mzo-theme="dark"] .divide-slate-50 > * + *, html[data-mzo-theme="dark"] .divide-slate-100 > * + *, html[data-mzo-theme="dark"] .divide-slate-200 > * + *, html[data-mzo-theme="dark"] .divide-gray-200 > * + * { border-color: var(--mzo-line) !important; }
+
+/* Login scope banner (mzo_scope.js sets inline light colours). */
+html[data-mzo-theme] #mzo-scope-banner {
+  background: var(--mzo-brand-soft) !important;
+  color: var(--mzo-brand) !important;
+  border-bottom-color: var(--mzo-line) !important;
+}
+
+/* Brief strip: where this office stands and what needs action. */
+.mzo-brief {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  background: var(--mzo-surface);
+  border: 1px solid var(--mzo-line);
+  border-radius: var(--mzo-radius);
+  box-shadow: var(--mzo-shadow);
+  font-family: var(--mzo-font);
+  color: var(--mzo-text);
+}
+.mzo-brief[hidden] { display: none; }
+.mzo-brief-rank {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding-right: 12px;
+  border-right: 1px solid var(--mzo-line);
+  font-size: var(--mzo-fs-sm);
+  color: var(--mzo-text-2);
+}
+.mzo-brief-rank b { font-size: var(--mzo-fs-lg); color: var(--mzo-rank, var(--mzo-text)); font-variant-numeric: tabular-nums; }
+.mzo-brief-rank.tone-good { --mzo-rank: var(--mzo-ok); }
+.mzo-brief-rank.tone-mid { --mzo-rank: var(--mzo-warn); }
+.mzo-brief-rank.tone-bad { --mzo-rank: var(--mzo-bad); }
+.mzo-brief-title { font-size: var(--mzo-fs-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mzo-text-2); }
+.mzo-brief-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.mzo-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--mzo-act, var(--mzo-line));
+  border-radius: 999px;
+  background: var(--mzo-act-soft, transparent);
+  color: var(--mzo-text);
+  font: 500 var(--mzo-fs-sm) var(--mzo-font);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mzo-act b { color: var(--mzo-act, var(--mzo-text)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.mzo-act:hover { border-color: var(--mzo-brand); }
+.mzo-act:focus-visible { outline: 2px solid var(--mzo-brand); outline-offset: 2px; }
+.mzo-act.is-active { box-shadow: 0 0 0 2px var(--mzo-act, var(--mzo-brand)); }
+.mzo-act--bad { --mzo-act: var(--mzo-bad); --mzo-act-soft: var(--mzo-bad-soft); }
+.mzo-act--warn { --mzo-act: var(--mzo-warn); --mzo-act-soft: var(--mzo-warn-soft); }
+.mzo-act--ok { --mzo-act: var(--mzo-ok); --mzo-act-soft: var(--mzo-ok-soft); }
+.mzo-act--quiet { --mzo-act-soft: transparent; color: var(--mzo-text-2); }
+.mzo-act--quiet:hover { color: var(--mzo-brand); }
+.mzo-brief-none { font-size: var(--mzo-fs-sm); color: var(--mzo-ok); }
 
 /* KPI card: label, then count and percent on one line, note below. */
 .mzo-kpi {
@@ -156,6 +279,10 @@
 .mzo-btn:focus-visible { outline: 2px solid var(--mzo-brand); outline-offset: 2px; }
 
 @media (max-width: 575.98px) {
+  .mzo-brief { gap: 6px 8px; padding: 8px 10px; }
+  .mzo-brief-rank { width: 100%; padding-right: 0; border-right: 0; }
+  .mzo-brief-acts { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 2px; scrollbar-width: none; }
+  .mzo-act { min-height: 40px; }
   .mzo-kpi { min-height: 72px; padding: 10px 12px; gap: 2px; }
   .mzo-kpi-value { font-size: 22px; }
   .mzo-kpi-note { display: none; }

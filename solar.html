@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-mzo-ui>
 
 <head>
   <meta charset="utf-8" />
@@ -866,6 +866,40 @@
             font-size: 20px;
             color: #000;
         }
+        /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens. */
+        html[data-mzo-theme] {
+            --bg-dark: var(--mzo-bg); --bg-card: var(--mzo-surface);
+            --text-primary: var(--mzo-text); --text-secondary: var(--mzo-text-2);
+            --accent-blue: var(--mzo-info); --accent-green: var(--mzo-ok); --accent-orange: var(--mzo-warn); --accent-red: var(--mzo-bad);
+            --border-color: var(--mzo-line); --table-header-bg: var(--mzo-surface-2); --table-border: var(--mzo-line);
+            --glass-bg: var(--mzo-surface); --glass-border: var(--mzo-line);
+        }
+        html[data-mzo-theme] body { background: var(--mzo-bg); color: var(--mzo-text); font-family: var(--mzo-font); }
+        html[data-mzo-theme] .header h1, html[data-mzo-theme] .kpi-value, html[data-mzo-theme] .section-header,
+        html[data-mzo-theme] .modal-title-group h2, html[data-mzo-theme] #profName { color: var(--mzo-text); }
+        html[data-mzo-theme] .tab-btn, html[data-mzo-theme] .view-tabs, html[data-mzo-theme] .filter-section, html[data-mzo-theme] .pill,
+        html[data-mzo-theme] .filter-bar, html[data-mzo-theme] .profile-section { background: var(--mzo-surface); border-color: var(--mzo-line); }
+        html[data-mzo-theme] .tab-btn:hover, html[data-mzo-theme] .pill:hover, html[data-mzo-theme] .crumb-item, html[data-mzo-theme] .kpi-icon,
+        html[data-mzo-theme] .close-modal, html[data-mzo-theme] .scheme-badge, html[data-mzo-theme] .data-table tbody tr:hover,
+        html[data-mzo-theme] .data-table th.sortable:hover { background: var(--mzo-surface-2); }
+        html[data-mzo-theme] .tab-btn.active, html[data-mzo-theme] .pill.active { background: var(--mzo-brand-soft); color: var(--mzo-brand); border-color: var(--mzo-brand); box-shadow: none; }
+        html[data-mzo-theme] .view-tab-btn.active { background: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+        html[data-mzo-theme] .crumb-item.active { background: var(--mzo-brand-soft); color: var(--mzo-brand); }
+        html[data-mzo-theme] .pill.reset { background: transparent; opacity: 1; }
+        html[data-mzo-theme] .pill.reset:hover, html[data-mzo-theme] .reset-btn:hover, html[data-mzo-theme] .close-modal:hover { background: var(--mzo-bad-soft); }
+        html[data-mzo-theme] .tabs-container::-webkit-scrollbar-thumb { background: var(--mzo-line); }
+        html[data-mzo-theme] .detail-table th { background: var(--mzo-surface-2); }
+        html[data-mzo-theme] .data-table tbody tr:hover { box-shadow: inset 4px 0 0 var(--mzo-brand); }
+        html[data-mzo-theme] .row-success { background: var(--mzo-ok-soft) !important; }
+        html[data-mzo-theme] .row-success:hover { background: var(--mzo-surface-2) !important; }
+        html[data-mzo-theme] .scheme-aloshree { background: var(--mzo-ok-soft); color: var(--mzo-ok); border-color: var(--mzo-ok); }
+        html[data-mzo-theme] .shimmer, html[data-mzo-theme] .skeleton-bar { background: linear-gradient(90deg, var(--mzo-surface-2) 25%, var(--mzo-line) 50%, var(--mzo-surface-2) 75%); background-size: 800px 100%; }
+        html[data-mzo-theme] .modal { background: var(--mzo-overlay); }
+        html[data-mzo-theme] .modal-content { background: var(--mzo-surface); color: var(--mzo-text); }
+        html[data-mzo-theme] .profile-section h3, html[data-mzo-theme] .profile-field { border-bottom-color: var(--mzo-line); }
+        html[data-mzo-theme] .profile-section h3 { color: var(--mzo-brand); }
+        html[data-mzo-theme] .modal-footer .tab-btn { background: var(--mzo-brand-solid) !important; color: var(--mzo-on-brand) !important; border-color: var(--mzo-brand-solid); }
+        html[data-mzo-theme] .profile-avatar { background: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
     </style>
 </head>
 

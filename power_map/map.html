@@ -1526,6 +1526,64 @@
             outline: none;
             border-color: var(--accent-color);
         }
+        /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page chrome only (screen):
+           map tiles, markers, Leaflet tooltips/popups, the print report and the PDF overlay are unchanged. */
+        @media screen {
+        html[data-mzo-theme] {
+            --glass-bg: var(--mzo-surface);
+            --glass-border: var(--mzo-line);
+            --glass-shadow: var(--mzo-shadow);
+            --accent-color: var(--mzo-brand-solid);
+            --accent-hover: var(--mzo-brand-solid);
+            --text-primary: var(--mzo-text);
+            --text-secondary: var(--mzo-text-2);
+        }
+        html[data-mzo-theme] body { font-family: var(--mzo-font); }
+        html[data-mzo-theme] #loading-screen { background: var(--mzo-bg); }
+        html[data-mzo-theme] .loader-brand-text, html[data-mzo-theme] #typed-element { color: var(--mzo-text); }
+        html[data-mzo-theme] .loader-brand-text span, html[data-mzo-theme] #progress-percent { color: var(--mzo-brand); }
+        html[data-mzo-theme] #loading-text { color: var(--mzo-text-2); }
+        html[data-mzo-theme] .loader-stage { background: var(--mzo-surface); color: var(--mzo-text-2); border-color: var(--mzo-line); }
+        html[data-mzo-theme] .loader-stage.active { background: var(--mzo-brand-soft); color: var(--mzo-brand); border-color: var(--mzo-brand); }
+        html[data-mzo-theme] .loader-stage.done { background: var(--mzo-ok-soft); color: var(--mzo-ok); border-color: var(--mzo-ok); }
+        html[data-mzo-theme] #progress-container { background: var(--mzo-surface-2); }
+        html[data-mzo-theme] .modal-close, html[data-mzo-theme] .custom-modal-btn.cancel-btn { background: var(--mzo-surface-2); color: var(--mzo-text-2); }
+        html[data-mzo-theme] .modal-close:hover { background: var(--mzo-bad-soft); color: var(--mzo-bad); }
+        html[data-mzo-theme] #map-legend, html[data-mzo-theme] #filter-container, html[data-mzo-theme] #network-stats-bar, html[data-mzo-theme] #search-container, html[data-mzo-theme] #top-actions-container,
+        html[data-mzo-theme] #zoom-level-display, html[data-mzo-theme] #osm-ehv-attribution, html[data-mzo-theme] .toggle-icon, html[data-mzo-theme] .modal-content, html[data-mzo-theme] .custom-modal-content,
+        html[data-mzo-theme] .leaflet-control-layers, html[data-mzo-theme] .leaflet-control-layers-expanded {
+            background: var(--mzo-surface) !important; color: var(--mzo-text) !important; border-color: var(--mzo-line) !important; box-shadow: var(--mzo-shadow);
+        }
+        html[data-mzo-theme] #filter-container .sidebar-header, html[data-mzo-theme] .sidebar-footer { background: var(--mzo-surface); border-color: var(--mzo-line); }
+        html[data-mzo-theme] .sidebar-section { background: var(--mzo-surface-2); border-color: var(--mzo-line); }
+        html[data-mzo-theme] #filter-container h3, html[data-mzo-theme] .stat-chip .stat-value { color: var(--mzo-text); }
+        html[data-mzo-theme] #filter-container .sidebar-sub, html[data-mzo-theme] .sidebar-section-title, html[data-mzo-theme] .toggle-row.indent, html[data-mzo-theme] .filter-category, html[data-mzo-theme] .legend-title,
+        html[data-mzo-theme] .stat-chip .stat-label, html[data-mzo-theme] #filter-container [style*="color:#64748b"] { color: var(--mzo-text-2) !important; }
+        html[data-mzo-theme] .toggle-row, html[data-mzo-theme] .filter-item, html[data-mzo-theme] .filter-item label, html[data-mzo-theme] .legend-item, html[data-mzo-theme] #osm-ehv-attribution { color: var(--mzo-text) !important; }
+        html[data-mzo-theme] .legend-item [style*="color:#0f172a"] { color: var(--mzo-text) !important; }
+        html[data-mzo-theme] .sidebar-section-title i, html[data-mzo-theme] .stat-chip.accent .stat-value, html[data-mzo-theme] .stat-chip.dashed .stat-value, html[data-mzo-theme] #osm-ehv-attribution a { color: var(--mzo-brand); }
+        html[data-mzo-theme] .stat-chip.solid .stat-value { color: var(--mzo-bad); }
+        html[data-mzo-theme] .stat-chip { border-color: var(--mzo-line); }
+        html[data-mzo-theme] .toggle-row input { accent-color: var(--mzo-brand-solid); }
+        html[data-mzo-theme] .apply-filters-btn, html[data-mzo-theme] .apply-filters-btn:hover { background: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+        html[data-mzo-theme] #search-box, html[data-mzo-theme] #search-box:focus, html[data-mzo-theme] .custom-modal-input, html[data-mzo-theme] .custom-modal-body select { background: var(--mzo-surface-2); color: var(--mzo-text); border-color: var(--mzo-line); }
+        html[data-mzo-theme] #search-box::placeholder { color: var(--mzo-text-2); }
+        html[data-mzo-theme] #search-results { background: var(--mzo-surface); color: var(--mzo-text); }
+        html[data-mzo-theme] #search-results li { border-color: var(--mzo-line); }
+        html[data-mzo-theme] #search-results li:hover, html[data-mzo-theme] .toggle-icon:hover { background: var(--mzo-surface-2) !important; }
+        html[data-mzo-theme] .action-button { background: var(--mzo-surface-2); color: var(--mzo-text); border-color: var(--mzo-line); }
+        html[data-mzo-theme] .action-button:hover { background: var(--mzo-brand-soft); border-color: var(--mzo-brand); }
+        html[data-mzo-theme] .modal-overlay, html[data-mzo-theme] .custom-modal-overlay { background: var(--mzo-overlay); }
+        html[data-mzo-theme] #report-table th { background: var(--mzo-surface-2); color: var(--mzo-text-2); border-color: var(--mzo-line); }
+        html[data-mzo-theme] #report-table td { color: var(--mzo-text); border-color: var(--mzo-line); }
+        html[data-mzo-theme] #report-table tr:hover td { background: var(--mzo-surface-2); }
+        html[data-mzo-theme] .custom-modal-content h3 { border-color: var(--mzo-line); }
+        html[data-mzo-theme] .leaflet-control-layers-base label:hover, html[data-mzo-theme] .toggle-icon:hover, html[data-mzo-theme] #search-results li:hover, html[data-mzo-theme] .action-button i,
+        html[data-mzo-theme] .custom-modal-content h3 { color: var(--mzo-brand) !important; }
+        /* Map tooltips keep their original light glass look (they sit on the map, not the chrome). */
+        html[data-mzo-theme] .leaflet-tooltip:not(.line-label):not(.rl-badge):not(.rl-hover-tip) { background: rgba(255, 255, 255, 0.75); border-color: rgba(255, 255, 255, 0.3); box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15); }
+        html[data-mzo-theme="dark"] .leaflet-control-layers-toggle { filter: invert(1); }
+        }
 </style>
 </head>
 

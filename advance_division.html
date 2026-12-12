@@ -22,7 +22,7 @@
       --light-text: #f8f9fa;
       --border-color: #dee2e6;
     }
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--mzo-font, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif); }
     body { background: var(--light-bg); color: var(--text-color); line-height: 1.4; padding: 10px; max-width: 1400px; margin: 0 auto; }
     .header { background: var(--primary-color); color: var(--light-text); padding: 0.75rem; text-align: center; border-radius: 8px; margin-bottom: 1rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
     .header h1 { font-weight: 600; font-size: 1.5rem; }
@@ -91,6 +91,38 @@
       .cards-container, .filters-container { grid-template-columns: 1fr; }
       .header h1 { font-size: 1.25rem; }
     }
+
+    /* Shared theme (opt-in: <html data-mzo-ui>, loaded by mzo_errors.js). Page colours -> --mzo-* tokens. */
+    html[data-mzo-theme] {
+      --primary-color: var(--mzo-text);
+      --secondary-color: var(--mzo-brand);
+      --light-bg: var(--mzo-surface-2);
+      --dark-bg: var(--mzo-text-2);
+      --text-color: var(--mzo-text);
+      --border-color: var(--mzo-line);
+    }
+    html[data-mzo-theme] body { background: var(--mzo-bg); color: var(--mzo-text); }
+    html[data-mzo-theme] .header { background: var(--mzo-surface); color: var(--mzo-text); border: 1px solid var(--mzo-line); box-shadow: var(--mzo-shadow); }
+    html[data-mzo-theme] .header select, html[data-mzo-theme] select, html[data-mzo-theme] #detailsSearchInput, html[data-mzo-theme] #bDetailsSearchInput {
+      background: var(--mzo-surface) !important; color: var(--mzo-text) !important; border-color: var(--mzo-line) !important;
+    }
+    html[data-mzo-theme] .filters-container, html[data-mzo-theme] .slider-container, html[data-mzo-theme] .age-filter-container, html[data-mzo-theme] .trend-panel,
+    html[data-mzo-theme] .card, html[data-mzo-theme] .tab-container, html[data-mzo-theme] .pagination-controls, html[data-mzo-theme] .picker a {
+      background: var(--mzo-surface); border-color: var(--mzo-line); box-shadow: var(--mzo-shadow);
+    }
+    html[data-mzo-theme] .card, html[data-mzo-theme] .tab-container { border: 1px solid var(--mzo-line); }
+    html[data-mzo-theme] .card-header { background: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+    html[data-mzo-theme] th { background: var(--mzo-surface-2); color: var(--mzo-text-2); }
+    html[data-mzo-theme] tr:nth-child(even) { background: transparent; }
+    html[data-mzo-theme] tr:hover { background: var(--mzo-surface-2); }
+    html[data-mzo-theme] .loading { background: var(--mzo-overlay); color: var(--mzo-text); }
+    html[data-mzo-theme] .spinner { border-color: var(--mzo-line); border-top-color: var(--mzo-brand); }
+    html[data-mzo-theme] .pagination-controls button { background: var(--mzo-brand-solid); color: var(--mzo-on-brand); }
+    html[data-mzo-theme] .pagination-controls button:disabled { background: var(--mzo-surface-2); color: var(--mzo-text-2); }
+    html[data-mzo-theme] .download-icon { color: var(--mzo-ok); }
+    html[data-mzo-theme] #totalCapexCard { background: var(--mzo-warn-soft) !important; color: var(--mzo-warn) !important; border-color: var(--mzo-line) !important; }
+    html[data-mzo-theme] .load-error { background: var(--mzo-bad-soft); color: var(--mzo-bad); border-color: var(--mzo-line); }
+    html[data-mzo-theme] .picker p { color: var(--mzo-text-2); }
   </style>
 </head>
 <body>
