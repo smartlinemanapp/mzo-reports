@@ -161,7 +161,7 @@ Rules for any upload change:
   `<style id="mzoDeskStyle">` and is scoped to `body.mzo-desk`; phones and tablets
   never get it. A new home tile appears in the sidebar automatically. Sidebar groups open as a hover/click flyout, not inline.
   The desktop home hides the group tiles and shows "How you stand"
-  (`mzo_standing.js`, tested by `scripts/test_standing.js`): seven figures for the
+  (`mzo_standing.js`, tested by `scripts/test_standing.js`): five figures for the
   login's office, ranked among peers, from saved DataHub data only. Counting
   rules there must match each report page; rows from other zones' offices are
   left out. On phones and tablets the same cards show as a swipe row under the

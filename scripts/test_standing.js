@@ -120,4 +120,44 @@ assert.strictEqual(card(cards, 'atc').worst, 'Malda');
 assert.strictEqual(card(cards, 'atc').asOn, '30/11/2026');
 assert.strictEqual(card(cards, 'nsc').rank, undefined, 'zone view has no rank');
 
+// ---- Home "At a glance" cards ----
+const n30 = T.nsc30Figures(Scope, [
+  { APPL_NO: 'A1', CCC_CODE: '6611108', DelaySerial: '5' },
+  { APPL_NO: 'A1', CCC_CODE: '6611108', DelaySerial: '5' }, // duplicate application
+  { APPL_NO: 'A2', CCC_CODE: '6611108', DelaySerial: '4' }, // 15-30 days: not counted
+  { APPL_NO: 'A3', CCC_CODE: '6612101', DelaySerial: '8' }
+]);
+assert.strictEqual(n30.zone, 2);
+assert.strictEqual(n30.ccc.Fulbari, 1);
+const m90 = T.mc90Figures(Scope, [
+  { CCC_CODE: '6611108', 'Report Date': '01-12-2026', 'Meter Installation Date': '02-09-2026' }, // 90 days
+  { CCC_CODE: '6611108', 'Report Date': '01-12-2026', 'Meter Installation Date': '03-09-2026' }, // 89 days
+  { CCC_CODE: '6611108', 'Report Date': '01-12-2026', 'Meter Installation Date': '' }
+]);
+assert.strictEqual(m90.zone, 1, 'MC delayed = 90+ days, same as the page');
+const d10 = T.def10Figures(Scope, [{ CCC_CODE: '6611108', over10: '4', total: '9' }, { CCC_CODE: '3445102', over10: '7' }]);
+assert.strictEqual(d10.zone, 4, 'other zones left out');
+const dk = T.docketFigures(Scope, [{ ccc_code: '6611108' }, { ccc_code: '6612101' }, { ccc_code: '3445102' }]);
+assert.strictEqual(dk.zone, 2);
+const cm = T.cmoFigures(Scope, [
+  { District: 'Malda', 'Pending With': 'SE' },
+  { District: 'Uttar Dinajpur', 'Pending With': 'DE' },
+  { District: 'Dakshin Dinajpur', 'Pending With': 'Disposed / pending with HQ' },
+  { District: 'Elsewhere', 'Pending With': 'X' }
+]);
+assert.strictEqual(cm.zone, 2);
+assert.strictEqual(cm.region.Malda, 1);
+assert.strictEqual(cm.region.Raiganj, 1);
+const homeSrc = { nsc: [{ APPL_NO: 'A1', CCC_CODE: '6611108', DelaySerial: '6' }], mc: [], defective: [], cmo: [{ District: 'Malda', 'Pending With': 'SE' }], docket: [] };
+const homeCcc = S.compute(Scope, cccScope, homeSrc, {}, S.HOME_KEYS);
+assert.deepStrictEqual(homeCcc.map((c) => c.key), S.HOME_KEYS);
+assert.strictEqual(card(homeCcc, 'cmo').hidden, true, 'CMO hidden for CCC logins');
+assert.strictEqual(card(homeCcc, 'nsc30').value, 1);
+const homeReg = S.compute(Scope, { level: 'region', cccs: new Set(), divisions: new Set(), regions: new Set(['Malda']) }, homeSrc, {}, S.HOME_KEYS);
+assert.strictEqual(card(homeReg, 'cmo').hidden, undefined);
+assert.strictEqual(card(homeReg, 'cmo').value, 1);
+assert.strictEqual(card(homeReg, 'cmo').rankText, '3rd of 3');
+const homeZone = S.compute(Scope, { unscoped: true }, homeSrc, {}, S.HOME_KEYS);
+assert.strictEqual(card(homeZone, 'cmo').value, 1);
+
 console.log('standing tests passed');

@@ -1,6 +1,6 @@
 {
-  "version": "2.71.0",
-  "cache": "mzo-reports-cache-v325",
-  "force_update": true,
-  "message": "Cleaner reports: one Dark/Light theme on Pending NSC, Disconnection, Losses, Pending MC, Withheld, Defective Meter, BharatNet, JJM, PMGSY, Solar, WRIDD, Manpower, Media, Important Sheets and PRT Oil; a Needs-action strip on key reports; Defective Meter now shows only your office; your office standing on the home screen."
+  "version": "2.71.1",
+  "cache": "mzo-reports-cache-v326",
+  "force_update": false,
+  "message": "Home \"At a glance\": Pending NSC over 30 days, Master Card over 3 months, defective meters over 10 years, CMO grievances (region and zone) and pending docket calls, for your office with its rank."
 }

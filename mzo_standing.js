@@ -20,8 +20,15 @@
     { key: 'coll', label: 'Collection efficiency', better: 'high', kind: 'pct', page: 'loss.html', title: 'Losses' },
     { key: 'capex', label: 'Advance to Vendor', better: 'low', kind: 'money', page: 'capex_all.html', title: 'Capex Summary' },
     { key: 'defective', label: 'Defective meters', better: 'low', kind: 'count', page: 'consumer/defective_meter.html', title: 'Defective Meter' },
-    { key: 'loadext', label: 'Pending Load Extension', better: 'low', kind: 'count', page: 'pending_load_extension.html', title: 'Pending Load Extension' }
+    { key: 'loadext', label: 'Pending Load Extension', better: 'low', kind: 'count', page: 'pending_load_extension.html', title: 'Pending Load Extension' },
+    // Home "At a glance" cards (HOME_KEYS). Counting matches each report page.
+    { key: 'nsc30', label: 'Pending NSC > 30 days', better: 'low', kind: 'count', page: 'nsc.html', title: 'Pending NSC' },
+    { key: 'mc90', label: 'Pending Master Card > 3 months', better: 'low', kind: 'count', page: 'pending_mc.html', title: 'Pending Master Card' },
+    { key: 'def10', label: 'Defective meters > 10 years', better: 'low', kind: 'count', page: 'consumer/defective_meter.html', title: 'Defective Meter' },
+    { key: 'cmo', label: 'CMO grievances pending', better: 'low', kind: 'count', page: 'cmo.html', title: 'CMO Grievances', regionOnly: true },
+    { key: 'docket', label: 'Docket calls pending', better: 'low', kind: 'count', page: 'docket.html', title: 'Docket Calls' }
   ];
+  var HOME_KEYS = ['nsc30', 'mc90', 'def10', 'cmo', 'docket'];
 
   function str(v) { return v == null ? '' : String(v).trim(); }
   function num(v) {
@@ -116,6 +123,56 @@
       codeKeys: ['CCC_CODE', 'CCC CODE'],
       nameKeys: ['SUPP_OFF', 'CCC']
     });
+  }
+
+  // NSC page "More than 1 month" = DelaySerial 5..8.
+  function nsc30Figures(scopeApi, rows) {
+    return nscFigures(scopeApi, (rows || []).filter(function (r) {
+      var s = parseInt(r && (r._delaySerial != null ? r._delaySerial : r.DelaySerial), 10);
+      return s >= 5 && s <= 8;
+    }));
+  }
+
+  // Pending MC page date parser (d-m-yyyy or anything Date understands).
+  function mcDate(d) {
+    if (!d || typeof d !== 'string') return null;
+    var p = d.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})(?:\s+.*)?$/);
+    if (p) return new Date(parseInt(p[3], 10), parseInt(p[2], 10) - 1, parseInt(p[1], 10));
+    var x = new Date(d);
+    return isNaN(x) ? null : x;
+  }
+  // Pending MC page "Delayed" KPI: 90+ days from meter installation to report date.
+  function mc90Figures(scopeApi, rows) {
+    return mcFigures(scopeApi, (rows || []).filter(function (r) {
+      var a = mcDate(r && r['Report Date']), b = mcDate(r && r['Meter Installation Date']);
+      return a && b && Math.round((a - b) / 86400000) >= 90;
+    }));
+  }
+
+  function def10Figures(scopeApi, rows) {
+    return tally(scopeApi, rows, { codeKeys: ['CCC_CODE'], nameKeys: [], amount: function (r) { return num(r.over10) || 0; } });
+  }
+
+  function docketFigures(scopeApi, rows) {
+    return tally(scopeApi, rows, { codeKeys: ['ccc_code', 'CCC_CODE'], nameKeys: ['ccc_name'] });
+  }
+
+  // CMO sheet has only a District; district = region. Pending = not disposed.
+  function cmoFigures(scopeApi, rows) {
+    var H = (scopeApi && scopeApi.HIERARCHY) || {};
+    var out = { ccc: {}, division: {}, region: {}, zone: 0 };
+    (rows || []).forEach(function (r) {
+      if (str(r && r['Pending With']) === 'Disposed / pending with HQ') return;
+      var d = str(r && r.District).toLowerCase();
+      if (!d) return;
+      var reg = Object.keys(H).filter(function (k) {
+        return k.toLowerCase() === d || (H[k].aliases || []).indexOf(d) >= 0;
+      })[0];
+      if (!reg) return;
+      out.zone += 1;
+      out.region[reg] = (out.region[reg] || 0) + 1;
+    });
+    return out;
   }
 
   function mcFigures(scopeApi, rows) {
@@ -262,7 +319,7 @@
    * sources: { nsc, mc, loss, capex, costcenter, defective, loadext } (arrays or null)
    * asOn:    { nsc: '...', ... } optional date strings per card
    */
-  function compute(scopeApi, scope, sources, asOn) {
+  function compute(scopeApi, scope, sources, asOn, keys) {
     var T = tree(scopeApi);
     var unit = unitOfScope(scope);
     var figs = {};
@@ -272,11 +329,20 @@
     if (sources.capex && sources.costcenter) figs.capex = capexFigures(scopeApi, sources.capex, sources.costcenter);
     if (sources.defective) figs.defective = defectiveFigures(scopeApi, sources.defective);
     if (sources.loadext) figs.loadext = loadExtFigures(scopeApi, sources.loadext);
+    if (sources.nsc) figs.nsc30 = nsc30Figures(scopeApi, sources.nsc);
+    if (sources.mc) figs.mc90 = mc90Figures(scopeApi, sources.mc);
+    if (sources.defective) figs.def10 = def10Figures(scopeApi, sources.defective);
+    if (sources.cmo) figs.cmo = cmoFigures(scopeApi, sources.cmo);
+    if (sources.docket) figs.docket = docketFigures(scopeApi, sources.docket);
 
     var isRate = function (c) { return c.kind === 'pct'; };
-    return CARDS.map(function (c) {
+    var list = keys ? CARDS.filter(function (c) { return keys.indexOf(c.key) >= 0; }) : CARDS;
+    return list.map(function (c) {
       var f = figs[c.key];
-      var card = { key: c.key, label: c.label, page: c.page, title: c.title, better: c.better, asOn: (asOn && asOn[c.key]) || (f && f.asOn) || '' };
+      var srcKey = { nsc30: 'nsc', mc90: 'mc', def10: 'defective' }[c.key] || c.key;
+      var card = { key: c.key, label: c.label, page: c.page, title: c.title, better: c.better, asOn: (asOn && (asOn[c.key] || asOn[srcKey])) || (f && f.asOn) || '' };
+      // Region-only data (CMO): not shown to CCC or division logins.
+      if (c.regionOnly && (unit.level === 'ccc' || unit.level === 'division')) { card.hidden = true; return card; }
       if (!f) { card.missing = true; card.display = '—'; return card; }
       // Counts: an office with no rows has 0 pending. Rates: no row means unknown.
       var get = function (level, name) {
@@ -286,8 +352,9 @@
       var value, peers = [], peerNames = [];
       if (unit.level === 'zone') {
         value = f.zone;
-        peerNames = T.divisions;
-        peers = peerNames.map(function (d) { return get('division', d); });
+        var zl = c.regionOnly ? 'region' : 'division';
+        peerNames = c.regionOnly ? T.regions : T.divisions;
+        peers = peerNames.map(function (d) { return get(zl, d); });
         var known = peerNames.map(function (d, i) { return { d: d, v: peers[i] }; }).filter(function (x) { return x.v != null; });
         known.sort(function (a, b) { return c.better === 'high' ? b.v - a.v : a.v - b.v; });
         if (known.length > 1) { card.best = known[0].d; card.worst = known[known.length - 1].d; }
@@ -379,8 +446,8 @@
     return null;
   }
 
-  var api = { CARDS: CARDS, renderBrief: renderBrief, rankFor: rankFor, compute: compute, rankOf: rankOf, tone: tone, ordinal: ordinal, fmt: fmt, unitOfScope: unitOfScope,
-    _internals: { nscFigures: nscFigures, mcFigures: mcFigures, lossFigures: lossFigures, capexFigures: capexFigures, defectiveFigures: defectiveFigures, loadExtFigures: loadExtFigures } };
+  var api = { CARDS: CARDS, HOME_KEYS: HOME_KEYS, renderBrief: renderBrief, rankFor: rankFor, compute: compute, rankOf: rankOf, tone: tone, ordinal: ordinal, fmt: fmt, unitOfScope: unitOfScope,
+    _internals: { nsc30Figures: nsc30Figures, mc90Figures: mc90Figures, def10Figures: def10Figures, cmoFigures: cmoFigures, docketFigures: docketFigures, nscFigures: nscFigures, mcFigures: mcFigures, lossFigures: lossFigures, capexFigures: capexFigures, defectiveFigures: defectiveFigures, loadExtFigures: loadExtFigures } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else global.MzoStanding = api;
 })(typeof window !== 'undefined' ? window : globalThis);

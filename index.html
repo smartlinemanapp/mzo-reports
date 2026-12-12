@@ -20,7 +20,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
   <script src="mzo_data_hub.js?v=90"></script>
   <script src="mzo_scope.js?v=2"></script>
-  <script src="mzo_standing.js?v=1"></script>
+  <script src="mzo_standing.js?v=3"></script>
   <script src="mzo_presets_hub.js?v=87"></script>
   <script src="mzo_docket_briefing.js"></script>
   <script src="mzo_executive_briefing.js?v=256"></script>
@@ -8099,11 +8099,9 @@
       var STANDING_SOURCES = [
         { key: 'nsc', ds: 'CACHE_NSC_v5', asOn: ['TODAY'] },
         { key: 'mc', ds: 'CACHE_PENDING_MC', asOn: ['Report Date'] },
-        { key: 'loss', ds: 'CACHE_LOSS' },
-        { key: 'capex', ds: 'CACHE_CAPEX', asOn: ['Reporting Date'] },
-        { key: 'costcenter', ds: 'CACHE_COSTCENTER' },
         { key: 'defective', ds: 'CACHE_DEFECTIVE', asOn: ['REPORT_AS_ON'] },
-        { key: 'loadext', ds: 'CACHE_LOAD_EXT', asOn: ['report_date', 'Report Date'] }
+        { key: 'cmo', ds: 'CACHE_CMO', asOn: ['Report Date'] },
+        { key: 'docket', ds: 'CACHE_DOCKET', asOn: ['doc_crn_dt'] }
       ];
       var standingBusy = false, standingAgain = false, standingTimer = null;
 
@@ -8192,7 +8190,7 @@
         var left = el('div');
         var scopeApi = window.MzoScope;
         var label = unit.level === 'zone' ? 'Malda Zone' : (unit.name + (unit.level === 'ccc' ? ' CCC' : unit.level === 'division' ? ' Division' : ' Region'));
-        left.appendChild(el('h2', 'ds-title', unit.level === 'zone' ? 'Zone at a glance' : 'How ' + label + ' stands'));
+        left.appendChild(el('h2', 'ds-title', 'At a glance: ' + label));
         var peer = (cards.find(function (c) { return c.peerGroup; }) || {}).peerGroup;
         left.appendChild(el('p', 'ds-sub', unit.level === 'zone'
           ? 'Zone totals, with the best and worst division for each measure.'
@@ -8225,7 +8223,8 @@
         try {
           var loaded = await loadStandingSources();
           var scope = window.MzoScope.getScope();
-          var cards = window.MzoStanding.compute(window.MzoScope, scope, loaded.sources, loaded.asOn);
+          var cards = window.MzoStanding.compute(window.MzoScope, scope, loaded.sources, loaded.asOn, window.MzoStanding.HOME_KEYS)
+            .filter(function (c) { return !c.hidden; });
           renderStanding(cards, window.MzoStanding.unitOfScope(scope));
           fetchMissingStanding(loaded);
         } catch (e) {
