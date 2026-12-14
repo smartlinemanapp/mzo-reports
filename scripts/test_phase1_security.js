@@ -13,23 +13,44 @@ process.env.MZO_TEST = '1';
 const TEST_SECRET = process.env.JWT_SECRET;
 
 const USERS = [
-    {
-        Username: 'clerk',
-        PIN: '1234',
-        Name: 'Clerk',
-        role: 'user',
-        'dtr-autho': 'MAL',
-        'nsc-autho': '6611101',
-        password: 'hidden-password'
-    },
-    {
-        Username: 'boss',
-        PIN: '9999',
-        Name: 'Boss',
-        role: 'admin',
-        'dtr-autho': 'ALL'
-    }
-];
+        {
+            Username: 'clerk',
+            PIN: '1234',
+            Name: 'Clerk',
+            role: 'user',
+            division_code: 'Malda',
+            'dtr-autho': 'MAL',
+            'nsc-autho': '6611101',
+            password: 'hidden-password'
+        },
+        {
+            Username: 'boss',
+            PIN: '9999',
+            Name: 'Boss',
+            role: 'admin',
+            'dtr-autho': 'ALL'
+        },
+        {
+            Username: 'zonal',
+            PIN: '2222',
+            Name: 'Zonal',
+            role: 'user',
+            zone_code: 'MZO'
+        },
+        {
+            Username: 'wide',
+            PIN: '3333',
+            Name: 'Wide',
+            role: 'user'
+        },
+        {
+            Username: 'former',
+            PIN: '4444',
+            Name: 'Former',
+            role: 'user',
+            division_code: 'Malda'
+        }
+    ];
 
 global.__mzoTestUsers = async function () {
     return USERS;
@@ -84,6 +105,9 @@ async function main() {
     try {
         const clerk = sign({ Username: 'clerk', Name: 'Clerk', role: 'user' });
         const boss = sign({ Username: 'boss', Name: 'Boss', role: 'admin' });
+        const zonal = sign({ Username: 'zonal', Name: 'Zonal', role: 'user', zone_code: 'MZO' });
+        const wide = sign({ Username: 'wide', Name: 'Wide', role: 'user' });
+        const staleAdmin = sign({ Username: 'former', Name: 'Former', role: 'admin' });
 
         let res = await request(server, 'GET', '/api/executive/briefing');
         assert.strictEqual(res.status, 401);
@@ -92,20 +116,54 @@ async function main() {
         assert.strictEqual(res.status, 401);
 
         res = await request(server, 'GET', '/api/users-csv', { cookie: clerk });
-        assert.strictEqual(res.status, 200);
-        const header = res.body.split('\n')[0];
-        assert.ok(!/(^|,)PIN(,|$)/.test(header), 'non-admin CSV must not have a PIN column');
-        assert.ok(!/(^|,)password(,|$)/.test(header), 'non-admin CSV must not have a password column');
+        assert.strictEqual(res.status, 403);
         assert.ok(!res.body.includes('1234'));
         assert.ok(!res.body.includes('hidden-password'));
-        assert.ok(res.body.includes('dtr-autho'));
-        assert.ok(res.body.includes('6611101'));
+
+        res = await request(server, 'GET', '/api/users-csv', { cookie: zonal });
+        assert.strictEqual(res.status, 403);
+
+        res = await request(server, 'GET', '/api/users-csv', { cookie: staleAdmin });
+        assert.strictEqual(res.status, 403);
+        assert.ok(!res.body.includes('4444'));
 
         res = await request(server, 'GET', '/api/users-csv', { cookie: boss });
         assert.strictEqual(res.status, 200);
         assert.ok(res.body.split('\n')[0].split(',').indexOf('PIN') !== -1);
         assert.ok(res.body.includes('1234'));
         assert.ok(res.body.includes('9999'));
+
+        res = await request(server, 'GET', '/api/executive/briefing', { cookie: clerk });
+        assert.strictEqual(res.status, 403);
+
+        res = await request(server, 'GET', '/api/executive/briefing', { cookie: staleAdmin });
+        assert.strictEqual(res.status, 403);
+
+        res = await request(server, 'GET', '/api/executive/briefing', { cookie: boss });
+        assert.strictEqual(res.status, 200);
+
+        res = await request(server, 'GET', '/api/executive/briefing', { cookie: zonal });
+        assert.strictEqual(res.status, 200);
+
+        res = await request(server, 'GET', '/api/executive/briefing', { cookie: wide });
+        assert.strictEqual(res.status, 200);
+
+        res = await request(server, 'POST', '/api/structures/update', { cookie: clerk, body: { nope: true } });
+        assert.strictEqual(res.status, 403);
+
+        res = await request(server, 'POST', '/api/structures/update', { cookie: boss, body: { nope: true } });
+        assert.strictEqual(res.status, 400);
+
+        res = await request(server, 'GET', '/api/hub/versions', { cookie: clerk });
+        assert.strictEqual(res.status, 200);
+        const hub = JSON.parse(res.body);
+        const hubUrls = JSON.stringify(hub.csvUrls || {});
+        assert.ok(hub.versions && typeof hub.versions === 'object');
+        assert.ok(!/supabase\.co/i.test(hubUrls), 'hub versions must not return storage URLs');
+        assert.ok(!/script\.google\.com/i.test(hubUrls), 'hub versions must not return script URLs');
+        assert.ok(!/\/gviz\/tq/i.test(hubUrls), 'hub versions must not return raw gviz URLs');
+        assert.ok(!/\/export\?/i.test(hubUrls), 'hub versions must not return raw export URLs');
+        assert.ok(!/spreadsheets\/d\/(?!e\/)/i.test(hubUrls), 'hub versions must not return raw spreadsheet file URLs');
 
         res = await request(server, 'POST', '/api/auth/pin-grant', { body: { pin: '1234' } });
         assert.strictEqual(res.status, 401);
@@ -129,6 +187,9 @@ async function main() {
         assert.strictEqual(res.headers['referrer-policy'], 'strict-origin-when-cross-origin');
         assert.strictEqual(res.headers['x-frame-options'], 'SAMEORIGIN');
         assert.ok(String(res.headers['content-security-policy'] || '').indexOf("frame-ancestors 'self'") !== -1);
+        assert.ok(String(res.headers['strict-transport-security'] || '').indexOf('max-age=15552000') !== -1);
+        assert.ok(String(res.headers['permissions-policy'] || '').indexOf('camera=()') !== -1);
+        assert.strictEqual(res.headers['x-permitted-cross-domain-policies'], 'none');
 
         res = await request(server, 'GET', '/index.html');
         assert.strictEqual(res.status, 302);

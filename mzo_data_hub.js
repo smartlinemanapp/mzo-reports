@@ -786,6 +786,18 @@ class DataHub {
                     remoteVer = this._usableVersion(await this._probeRemoteVersion(fetchUrl));
                 }
 
+                // /api/hub/versions no longer repeats storage or raw sheet URLs.
+                // When the catalog has a version but no safe URL, ask that dataset's meta.
+                if (dataset.versionUrl && this._isVercelApiUrl(fetchUrl)) {
+                    if (!metaJson) {
+                        try {
+                            metaJson = await this._getDatasetMeta(dataset);
+                        } catch (e) {}
+                    }
+                    const originField = dataset.csvUrlField || 'csvUrl';
+                    if (metaJson && metaJson[originField]) fetchUrl = String(metaJson[originField]);
+                }
+
                 let expectedRows = 0;
                 if (dataset.key.startsWith('CACHE_WITHHELD')) {
                     expectedRows = Number(
